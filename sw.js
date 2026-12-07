@@ -1,4 +1,4 @@
-const CACHE = 'dcc-offline-v5';
+const CACHE = 'dcc-offline-v7';
 const ASSETS = [
   './',
   './index.html',
