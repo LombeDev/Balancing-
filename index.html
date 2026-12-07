@@ -147,10 +147,7 @@ pre{white-space:pre-wrap;background:var(--fld);border-radius:12px;padding:10px;f
 
 <section data-v="s">
   <div id="day"></div>
-  <div id="cashv"></div>
-</section>
 
-<section data-v="v" hidden>
   <h2>Services</h2>
   <p class="sub">Search or tap a quick-jump pill to open a service. “To Western Union” and “From Western Union” flow into Western Union automatically.</p>
   <div class="add" style="margin-bottom:8px">
@@ -160,6 +157,8 @@ pre{white-space:pre-wrap;background:var(--fld);border-radius:12px;padding:10px;f
   <div class="qjump" id="qjump"></div>
   <div id="svc"></div>
   <div class="add" style="margin-top:8px"><input id="newp" placeholder="Add a service"><select id="newk"><option value="dep">Deposit / withdraw</option><option value="send">Outbound / inbound</option></select><button class="s" id="addp">Add</button></div>
+
+  <div id="cashv"></div>
 </section>
 
 <section data-v="r" hidden>
@@ -535,7 +534,6 @@ function update(){const m=model();
   $('#sur').innerHTML=sur;$('#r5').innerHTML=sur;
   $('#cc1').textContent=S2(m.tc);$('#cc2').textContent=F(m.pt);$('#r1').textContent=S2(m.wc);$('#r2').textContent=S2(r2(m.tc-m.wc));$('#r3').textContent=S2(m.tc);$('#r4').textContent=F(m.pt);
 
-  /* Variance reason tagging visibility */
   const showVar=m.has&&!m.ok;
   $('#var-card').hidden=!showVar;
   if(showVar){
@@ -581,11 +579,10 @@ window.addEventListener('resize',resizeSigs);
 /* Tabs */
 const IC={
   s:'M4 6h16M4 12h16M4 18h10',
-  v:'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',
   r:'M7 3h8l4 4v14H7zM15 3v4h4M10 12h6M10 16h6',
   set:'M12 15.5A3.5 3.5 0 1 0 12 8.5a3.5 3.5 0 0 0 0 7zm7.4-2.5c.04-.33.06-.66.06-1s-.02-.67-.06-1l2.1-1.6a.5.5 0 0 0 .12-.64l-2-3.46a.5.5 0 0 0-.6-.22l-2.48 1a7.4 7.4 0 0 0-1.73-1l-.38-2.64A.5.5 0 0 0 13.9 2h-4a.5.5 0 0 0-.5.42L9.02 5.06a7.4 7.4 0 0 0-1.73 1l-2.48-1a.5.5 0 0 0-.6.22l-2 3.46a.5.5 0 0 0 .12.64l2.1 1.6c-.04.33-.06.66-.06 1s.02.67.06 1l-2.1 1.6a.5.5 0 0 0-.12.64l2 3.46a.5.5 0 0 0 .6.22l2.48-1c.52.4 1.1.74 1.73 1l.38 2.64a.5.5 0 0 0 .5.42h4a.5.5 0 0 0 .5-.42l.38-2.64c.63-.26 1.21-.6 1.73-1l2.48 1a.5.5 0 0 0 .6-.22l2-3.46a.5.5 0 0 0-.12-.64l-2.1-1.6z'
 };
-$('#nav').innerHTML=[['s','Day'],['v','Services'],['r','Report'],['set','Settings']].map(([k,l])=>`<button data-t="${k}"><svg viewBox="0 0 24 24"><path d="${IC[k]}"/></svg>${l}</button>`).join('');
+$('#nav').innerHTML=[['s','Day'],['r','Report'],['set','Settings']].map(([k,l])=>`<button data-t="${k}"><svg viewBox="0 0 24 24"><path d="${IC[k]}"/></svg>${l}</button>`).join('');
 function tab(t){$$('section[data-v]').forEach(s=>s.hidden=s.dataset.v!==t);$$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));if(t==='set')setTimeout(resizeSigs,20);if(t==='r')renderCashReporting();scrollTo(0,0)}
 
 /* Quick formula keys */
@@ -629,7 +626,6 @@ document.addEventListener('click',e=>{
   if(e.target.id==='ob-reset'){S.co=S.coCarry;S.coEdited=false;render();return}
   if(e.target.id==='svc-active-only'){svcActiveOnly=!svcActiveOnly;e.target.classList.toggle('p',svcActiveOnly);e.target.classList.toggle('s',!svcActiveOnly);renderServices();update();return}
 
-  /* 2-hourly Cash Reporting actions */
   const snap=e.target.closest('[data-snap]');
   if(snap){const slot=snap.dataset.snap;S.cr[slot]=String(model().snapCash);renderCashReporting();update();toast('Captured '+slot);return}
   const wac=e.target.closest('[data-wac]');
@@ -654,11 +650,9 @@ document.addEventListener('click',e=>{
     navigator.clipboard?.writeText(lines.join('\n')).then(()=>toast('Copied WhatsApp log')).catch(()=>{});return;
   }
 
-  /* Variance reason tag */
   const vr=e.target.closest('[data-vr]');
   if(vr){S.varReason=S.varReason===vr.dataset.vr?'':vr.dataset.vr;update();return}
 
-  /* Branch profiles */
   if(e.target.id==='prof-save'){
     if(!cfg.branch.trim()){setToast('Enter a branch/counter name in the top bar first');return}
     const p={branch:cfg.branch.trim(),chl:cfg.chl,wa:cfg.wa,em:cfg.em,co:cfg.co};
@@ -669,7 +663,6 @@ document.addEventListener('click',e=>{
   const pl=e.target.closest('[data-pload]');if(pl){applyProfile(+pl.dataset.pload);return}
   const pd=e.target.closest('[data-pdel]');if(pd){Profiles.splice(+pd.dataset.pdel,1);renderProfiles();save();return}
 
-  /* Backup & Restore JSON */
   if(e.target.id==='bk-export'){
     const payload={version:1,exportedAt:new Date().toISOString(),cfg,S,H,CRLog,Profiles};
     const l=document.createElement('a');l.href=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}));l.download='DCC-Backup-'+today()+'.json';document.body.appendChild(l);l.click();l.remove();setToast('Backup JSON exported');return;
