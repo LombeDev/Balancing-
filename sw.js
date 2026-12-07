@@ -1,4 +1,4 @@
-const CACHE = 'dcc-offline-v1';
+const CACHE = 'dcc-offline-v2';
 const ASSETS = [
   './',
   './index.html',
@@ -23,16 +23,26 @@ self.addEventListener('activate', event => {
 
 self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET') return;
-  event.respondWith(
-    caches.match(event.request).then(cached => {
-      if (cached) return cached;
-      return fetch(event.request).then(res => {
+  const isNav = event.request.mode === 'navigate' || event.request.destination === 'document';
+  if (isNav) {
+    event.respondWith(
+      fetch(event.request).then(res => {
         if (res && res.status === 200) {
           const copy = res.clone();
           caches.open(CACHE).then(cache => cache.put(event.request, copy));
         }
         return res;
-      }).catch(() => caches.match('./index.html'));
-    })
+      }).catch(() => caches.match(event.request).then(r => r || caches.match('./index.html')))
+    );
+    return;
+  }
+  event.respondWith(
+    caches.match(event.request).then(cached => cached || fetch(event.request).then(res => {
+      if (res && res.status === 200) {
+        const copy = res.clone();
+        caches.open(CACHE).then(cache => cache.put(event.request, copy));
+      }
+      return res;
+    }))
   );
 });
