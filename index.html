@@ -50,6 +50,19 @@ details.sv summary::-webkit-details-marker{display:none}details.sv summary b{fle
 details.sv.active{border-color:var(--act)}
 .pc{width:100%;border-collapse:collapse}.pc th,.pc td{border:1px solid var(--line);padding:4px 6px;text-align:center}
 .pc th{background:var(--pend);font-size:12.5px}.pc td.r,.pc th.r{text-align:right;font-variant-numeric:tabular-nums}.pc input{margin:0;padding:7px 4px;text-align:center;font-size:16px}
+.cr-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.cr-slot{background:var(--fld);border:1px solid var(--line);border-radius:14px;padding:10px}
+.cr-top{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px}
+.cr-time{font-weight:700;font-size:13.5px}
+.cr-acts{display:flex;gap:4px}
+.cr-mini{border:0;background:var(--card);color:var(--act);border-radius:8px;padding:3px 7px;font-size:11px;font-weight:700;cursor:pointer}
+.cr-mini.go{background:var(--act);color:#fff}
+.cr-slot input{background:var(--card);font-size:15px;padding:8px 10px;margin-top:0}
+.cr-tbl-wrap{overflow-x:auto;margin-top:10px}
+.cr-tbl{width:100%;border-collapse:collapse;font-size:12.5px}
+.cr-tbl th,.cr-tbl td{border:1px solid var(--line);padding:5px 6px;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cr-tbl th:first-child,.cr-tbl td:first-child{text-align:left;font-weight:700}
+.cr-tbl th{background:var(--pend)}
 button{font:inherit}
 button.p,button.s{font-weight:600;border-radius:14px;padding:13px;cursor:pointer;width:100%;border:1px solid #e40000}
 button.p{background:#e40000;color:#fff}button.s{background:none;color:var(--act);border-color:var(--act)}
@@ -144,6 +157,17 @@ pre{white-space:pre-wrap;background:var(--fld);border-radius:12px;padding:10px;f
 </section>
 
 <section data-v="r" hidden>
+  <h2>Cash Reporting (Every 2 Hours · Closing 20:00)</h2>
+  <div class="card">
+    <p class="sub">Post cash on hand at 10:00, 12:00, 14:00, 16:00, 18:00, and Closing. Tap <b>Now</b> to snap current cash, or <b>WA</b> / <b>Mail</b> to send directly to back office.</p>
+    <div class="cr-grid" id="cr-slots"></div>
+    <div class="tiles" style="margin-top:10px">
+      <button type="button" class="s" id="cr-fill-close">Set Closing = Current</button>
+      <button type="button" class="p" id="cr-post-day">Post Date to Log</button>
+    </div>
+    <div class="cr-tbl-wrap" id="cr-log-wrap"></div>
+  </div>
+
   <h2>Summary</h2>
   <div class="card">
     <div class="ex"><span>Western Union closing</span><b id="r1"></b></div>
@@ -206,10 +230,15 @@ const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}
 const today=()=>new Date().toISOString().slice(0,10);
 const r2=n=>Math.round((n+Number.EPSILON)*100)/100;
 const NOTES=[500,200,100,50,20,10,5,2,1,0.5];
+const SLOTS=['10:00','12:00','14:00','16:00','18:00','Closing'];
 const SV=[['Airtel Money','send'],['MTN Mobile','dep'],['FNB','dep'],['Indo','dep'],['Zanaco','dep'],['Zoona','send'],['Airtel Bulk','send',1],['MTN Bulk','send',1]];
 const mk=(n,k,f)=>({n,k,fl:!!f,a:'',fw:'',b:'',ef:'',tw:''});
-const fresh=()=>({date:today(),p:SV.map(x=>mk(...x)),co:'',coCarry:'',coEdited:false,boi:'',c2n:'',c2i:'',boo:'',c2o:'',ex:[{n:'Transport',v:''},{n:'Airtime',v:''}],dn:NOTES.map(()=>''),notes:'',chk:'',sigPrep:'',sigChk:''});
-let cfg=Object.assign({co:'CACTUS MONEY TRANSFERS LTD',branch:'',wa:'',em:'',chl:'',prep:'',pin:''},ls.get('eod.cfg',{})),S=Object.assign(fresh(),ls.get('eod3.s',{})),H=ls.get('eod.h',[]),hid=ls.get('eod.hide',false);
+const emptySlots=()=>Object.fromEntries(SLOTS.map(t=>[t,'']));
+const fresh=()=>({date:today(),p:SV.map(x=>mk(...x)),co:'',coCarry:'',coEdited:false,boi:'',c2n:'',c2i:'',boo:'',c2o:'',ex:[{n:'Transport',v:''},{n:'Airtime',v:''}],dn:NOTES.map(()=>''),cr:emptySlots(),notes:'',chk:'',sigPrep:'',sigChk:''});
+let cfg=Object.assign({co:'CACTUS MONEY TRANSFERS LTD',branch:'',wa:'',em:'',chl:'',prep:'',pin:''},ls.get('eod.cfg',{}));
+let S=Object.assign(fresh(),ls.get('eod3.s',{}));
+S.cr=Object.assign(emptySlots(),S.cr||{});
+let H=ls.get('eod.h',[]),CRLog=ls.get('eod.crlog',[]),hid=ls.get('eod.hide',false);
 let svcQuery='',svcActiveOnly=false;
 
 /* Service worker & PWA install */
@@ -254,7 +283,7 @@ const z=v=>Math.abs(v)<.005,esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;',
 const a=n=>z(n)?'-':r2(n)<0?'('+fmt(n)+')':fmt(n),sgF=n=>z(n)?'K0.00':r2(n)<0?'('+F(n)+')':F(n);
 const tot=x=>r2(x.reduce((s,r)=>s+r[1],0));
 const dl=()=>new Date(S.date+'T00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
-const save=()=>{ls.set('eod3.s',S);ls.set('eod.cfg',cfg);ls.set('eod.h',H)};
+const save=()=>{ls.set('eod3.s',S);ls.set('eod.cfg',cfg);ls.set('eod.h',H);ls.set('eod.crlog',CRLog)};
 const gv=p=>{const k=p.split('.'),l=k.pop();return k.reduce((o,x)=>o[x],S)[l]};
 const sv=(p,v)=>{const k=p.split('.'),l=k.pop();k.reduce((o,x)=>o[x],S)[l]=v;if(p==='co')S.coEdited=true};
 const disp=v=>{v=v==null?'':String(v);if(v[0]!=='=')return v;const r=ev(v);return isNaN(r)?v:(r<0?'−':'')+fmt(r)};
@@ -274,17 +303,40 @@ function model(){
   const av2=r2(co+tot(inn)),ut=tot(out),wc=r2(av2-ut),tc=r2(wc+sv2.reduce((s,x)=>s+x.cl,0));
   const ph=NOTES.map((n,i)=>[n,N(S.dn[i]),r2(n*N(S.dn[i]))]),pt=tot(ph.map(r=>[0,r[2]])),has=ph.some(r=>r[1]),df=r2(pt-tc);
   const lim=N(cfg.chl),overLim=lim>0&&pt>lim,excess=overLim?r2(pt-lim):0;
-  return{sv:sv2,inn,out,co,av:av2,ut,wc,tc,ph,pt,has,df,ok:has&&z(df),lim,overLim,excess}}
+  const snapCash=r2(has?pt:tc);
+  return{sv:sv2,inn,out,co,av:av2,ut,wc,tc,ph,pt,has,df,ok:has&&z(df),lim,overLim,excess,snapCash}}
+
+function slotMsg(slot){
+  const m=model(),val=N(S.cr[slot]);
+  return `*${cfg.co}*\n*CASH POSITION (${slot} · Close 20:00)*\nBranch: ${cfg.branch||'-'}\nDate: ${dl()}\nCash on Hand: *${F(val)}*\nTotal Closing Est.: ${S2(m.tc)}${m.overLim?`\n⚠️ Over limit (${F(m.lim)}) by ${F(m.excess)}`:''}\nPrepared by: ${cfg.prep||'-'}`;
+}
+
+function renderCashReporting(){
+  $('#cr-slots').innerHTML=SLOTS.map(t=>{
+    const key='cr.'+t,raw=gv(key)||'';
+    return `<div class="cr-slot">
+      <div class="cr-top"><span class="cr-time">${t}</span><div class="cr-acts"><button type="button" class="cr-mini" data-snap="${esc(t)}">Now</button><button type="button" class="cr-mini go" data-wac="${esc(t)}">WA</button><button type="button" class="cr-mini" data-emc="${esc(t)}">Mail</button></div></div>
+      <input inputmode="decimal" data-fx data-g="${key}" autocomplete="off" enterkeyhint="done" placeholder="0.00" value="${esc(disp(raw))}"><small class="fx"></small>
+    </div>`;
+  }).join('');
+
+  $('#cr-log-wrap').innerHTML=CRLog.length?`<table class="cr-tbl"><thead><tr><th>Date</th>${SLOTS.map(t=>`<th>${t}</th>`).join('')}</tr></thead><tbody>
+    ${CRLog.slice(0,15).map(row=>`<tr><td>${esc(row.date.slice(5))}</td>${SLOTS.map(t=>`<td>${row.vals[t]&&N(row.vals[t])?fmt(N(row.vals[t])):'-'}</td>`).join('')}</tr>`).join('')}
+  </tbody></table>`:'<p class="sub" style="margin-top:8px">No posted 2-hourly rows yet. Tap <b>Post Date to Log</b> to save a day’s slots.</p>';
+}
 
 function tables(){const m=model();return[
   {h:['WESTERN UNION','AMOUNT'],c:'#ffeb3b',u:1,r:[['Opening balance',a(m.co)],...m.inn.filter(x=>x[1]).map(x=>[x[0],a(x[1])]),['TOTAL CASH AVAILABLE',a(m.av)],...m.out.filter(x=>x[1]).map(x=>[x[0],a(x[1])]),['TOTAL CASH UTILISED',a(m.ut)],['CLOSING BALANCE - WU',a(m.wc)]]},
   {h:['SERVICE','OUTBOUND / DEPOSIT','FROM WU','INBOUND / WITHDRAW','E-FLOAT','TO WU','CLOSING'],c:'#f4a7a0',r:S.p.map((p,i)=>[p.n,a(N(p.a)),a(N(p.fw)),a(N(p.b)),a(N(p.ef)),a(N(p.tw)),a(m.sv[i].cl)])},
   {h:['NOTE','QUANTITY','AMOUNT'],c:'#e9e5d8',u:1,r:[...m.ph.map(r=>[String(r[0]),r[1]?String(r[1]):'',a(r[2])]),['TOTAL','',a(m.pt)]]},
-  {h:['SUMMARY','AMOUNT'],c:'#dbe7df',u:1,r:[['TOTAL CLOSING BALANCE',a(m.tc)],['PHYSICAL CASH',a(m.pt)],['SURPLUS / (SHORTAGE)',m.has?a(m.df):'-'],...(m.lim?[['CASH HOLDING LIMIT',a(m.lim)],...(m.overLim?[['EXCESS OVER LIMIT',a(m.excess)]]:[])]:[])]}]}
+  {h:['SUMMARY','AMOUNT'],c:'#dbe7df',u:1,r:[['TOTAL CLOSING BALANCE',a(m.tc)],['PHYSICAL CASH',a(m.pt)],['SURPLUS / (SHORTAGE)',m.has?a(m.df):'-'],...(m.lim?[['CASH HOLDING LIMIT',a(m.lim)],...(m.overLim?[['EXCESS OVER LIMIT',a(m.excess)]]:[])]:[])]},
+  {h:['TIME SLOT','CASH ON HAND'],c:'#e3ecf7',u:1,r:SLOTS.map(t=>[t,N(S.cr[t])?a(N(S.cr[t])):'-'])}]}
 
 function text(){const m=model(),K=(l,v)=>l+': '+F(v),L=['*'+cfg.co+'*','*DAILY CASH CONTROL SUMMARY*','Branch: '+(cfg.branch||'-'),'Date: '+dl(),'','*WESTERN UNION*',K('Opening balance',m.co),
   ...m.inn.filter(x=>x[1]).map(x=>K(x[0],x[1])),'*'+K('Total cash available',m.av)+'*',...m.out.filter(x=>x[1]).map(x=>K(x[0],x[1])),'*'+K('Total cash utilised',m.ut)+'*','*'+K('Closing balance WU',m.wc)+'*',''];
   m.sv.filter(s=>tot(s.rec)||tot(s.pay)).forEach(s=>L.push('*'+s.n+'*',...s.rec.concat(s.pay).filter(x=>x[1]).map(x=>K(x[0],x[1])),K('Closing balance',s.cl),''));
+  const postedSlots=SLOTS.filter(t=>N(S.cr[t]));
+  if(postedSlots.length){L.push('*CASH REPORTING (2-HR)*',...postedSlots.map(t=>t+': '+F(N(S.cr[t]))),'')}
   L.push('*PHYSICAL CASH*',...m.ph.filter(r=>r[1]).map(r=>'K'+r[0]+' x '+r[1]+' = '+F(r[2])),'*'+K('Total physical cash',m.pt)+'*','',K('Total closing balance',m.tc),
     '*Surplus/(Shortage): '+(m.has?(z(m.df)?'Balanced ✅':sgF(m.df)+(m.df<0?' ⚠️':'')):'cash not counted')+'*');
   if(m.lim){L.push(K('Cash holding limit',m.lim));if(m.overLim)L.push('*⚠️ OVER CASH LIMIT BY '+F(m.excess)+'*')}
@@ -362,6 +414,7 @@ function render(){
     <tr><th style="text-align:left">TOTAL</th><th></th><th class="r" id="ptot"></th></tr></table>
     <div class="ex t"><span><b>SURPLUS / (SHORTAGE)</b></span><b id="sur"></b></div></div>
     <div class="card"><div class="ex"><span>Total closing balance</span><b id="cc1"></b></div><div class="ex"><span>Physical cash</span><b id="cc2"></b></div><div class="ex" id="chlr"></div></div>`;
+  renderCashReporting();
   update()}
 
 function update(){const m=model();
@@ -429,7 +482,7 @@ const IC={
   set:'M12 15.5A3.5 3.5 0 1 0 12 8.5a3.5 3.5 0 0 0 0 7zm7.4-2.5c.04-.33.06-.66.06-1s-.02-.67-.06-1l2.1-1.6a.5.5 0 0 0 .12-.64l-2-3.46a.5.5 0 0 0-.6-.22l-2.48 1a7.4 7.4 0 0 0-1.73-1l-.38-2.64A.5.5 0 0 0 13.9 2h-4a.5.5 0 0 0-.5.42L9.02 5.06a7.4 7.4 0 0 0-1.73 1l-2.48-1a.5.5 0 0 0-.6.22l-2 3.46a.5.5 0 0 0 .12.64l2.1 1.6c-.04.33-.06.66-.06 1s.02.67.06 1l-2.1 1.6a.5.5 0 0 0-.12.64l2 3.46a.5.5 0 0 0 .6.22l2.48-1c.52.4 1.1.74 1.73 1l.38 2.64a.5.5 0 0 0 .5.42h4a.5.5 0 0 0 .5-.42l.38-2.64c.63-.26 1.21-.6 1.73-1l2.48 1a.5.5 0 0 0 .6-.22l2-3.46a.5.5 0 0 0-.12-.64l-2.1-1.6z'
 };
 $('#nav').innerHTML=[['s','Day'],['v','Services'],['r','Report'],['set','Settings']].map(([k,l])=>`<button data-t="${k}"><svg viewBox="0 0 24 24"><path d="${IC[k]}"/></svg>${l}</button>`).join('');
-function tab(t){$$('section[data-v]').forEach(s=>s.hidden=s.dataset.v!==t);$$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));if(t==='set')setTimeout(resizeSigs,20);scrollTo(0,0)}
+function tab(t){$$('section[data-v]').forEach(s=>s.hidden=s.dataset.v!==t);$$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));if(t==='set')setTimeout(resizeSigs,20);if(t==='r')renderCashReporting();scrollTo(0,0)}
 
 /* Quick formula keys */
 let cur=null;const keys=$('#keys'),vv=window.visualViewport;
@@ -458,6 +511,20 @@ document.addEventListener('input',e=>{
 document.addEventListener('click',e=>{
   if(e.target.id==='ob-reset'){S.co=S.coCarry;S.coEdited=false;render();return}
   if(e.target.id==='svc-active-only'){svcActiveOnly=!svcActiveOnly;e.target.classList.toggle('p',svcActiveOnly);e.target.classList.toggle('s',!svcActiveOnly);renderServices();update();return}
+  const snap=e.target.closest('[data-snap]');
+  if(snap){const slot=snap.dataset.snap;S.cr[slot]=String(model().snapCash);renderCashReporting();update();toast('Captured '+slot);return}
+  const wac=e.target.closest('[data-wac]');
+  if(wac){wa(slotMsg(wac.dataset.wac));return}
+  const emc=e.target.closest('[data-emc]');
+  if(emc){const sl=emc.dataset.emc;window.open('mailto:'+encodeURIComponent(cfg.em)+'?subject='+encodeURIComponent('Cash position '+sl+' · '+S.date+' '+(cfg.branch||''))+'&body='+encodeURIComponent(slotMsg(sl)),'_blank');return}
+  if(e.target.id==='cr-fill-close'){S.cr['Closing']=String(model().snapCash);renderCashReporting();update();toast('Closing cash set');return}
+  if(e.target.id==='cr-post-day'){
+    const vals=Object.fromEntries(SLOTS.map(t=>[t,String(N(S.cr[t])||'')]));
+    const idx=CRLog.findIndex(r=>r.date===S.date);
+    const entry={date:S.date,branch:cfg.branch,vals};
+    if(idx>-1)CRLog[idx]=entry;else CRLog.unshift(entry);
+    CRLog=CRLog.slice(0,31);renderCashReporting();save();toast('Posted '+S.date+' cash reporting');return;
+  }
   const jb=e.target.closest('[data-jump]');
   if(jb){const card=$('#sv-card-'+jb.dataset.jump);if(card){card.hidden=false;card.open=true;card.scrollIntoView({behavior:'smooth',block:'center'})}return}
   const cs=e.target.closest('[data-csig]');
@@ -485,6 +552,11 @@ let armed=false;
 $('#cl').onclick=()=>{const m=model(),b=$('#cl');
   if(!armed){armed=true;b.textContent=m.ok?'Tap again to close day':'Not balanced. Tap again to close anyway';setTimeout(()=>{armed=false;b.textContent='Close day'},4000);return}
   armed=false;b.textContent='Close day';
+  const vals=Object.fromEntries(SLOTS.map(t=>[t,t==='Closing'?String(m.snapCash):String(N(S.cr[t])||'')]));
+  const idx=CRLog.findIndex(r=>r.date===S.date);
+  const entry={date:S.date,branch:cfg.branch,vals};
+  if(idx>-1)CRLog[idx]=entry;else CRLog.unshift(entry);
+  CRLog=CRLog.slice(0,31);
   H.unshift({date:S.date,branch:cfg.branch,ok:m.ok,tc:S2(m.tc),txt:text()});H=H.slice(0,30);
   const carry=String(r2(m.has?m.pt:m.tc));
   const n=fresh();n.p=S.p.map(p=>mk(p.n,p.k,p.fl));n.co=carry;n.coCarry=carry;n.coEdited=false;S=n;
