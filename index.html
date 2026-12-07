@@ -126,7 +126,10 @@ pre{white-space:pre-wrap;background:var(--fld);border-radius:12px;padding:10px;f
   <span style="font-size:11px;text-transform:uppercase;letter-spacing:.5px">Over Limit</span>
 </div>
 
-<section data-v="s"><div id="day"></div></section>
+<section data-v="s">
+  <div id="day"></div>
+  <div id="cashv"></div>
+</section>
 
 <section data-v="v" hidden>
   <h2>Services</h2>
@@ -140,8 +143,6 @@ pre{white-space:pre-wrap;background:var(--fld);border-radius:12px;padding:10px;f
   <div class="add" style="margin-top:8px"><input id="newp" placeholder="Add a service"><select id="newk"><option value="dep">Deposit / withdraw</option><option value="send">Outbound / inbound</option></select><button class="s" id="addp">Add</button></div>
 </section>
 
-<section data-v="c" hidden><div id="cashv"></div></section>
-
 <section data-v="r" hidden>
   <h2>Summary</h2>
   <div class="card">
@@ -152,7 +153,20 @@ pre{white-space:pre-wrap;background:var(--fld);border-radius:12px;padding:10px;f
     <div class="ex"><span>Surplus / (Shortage)</span><b id="r5"></b></div>
     <div class="ex" id="r6-row" hidden><span>Cash holding limit</span><b id="r6"></b></div>
   </div>
-  <h2>Sign-off &amp; Signatures</h2>
+  <h2>Send to back office</h2>
+  <div class="card">
+    <button class="p" id="sp">Share PDF report</button>
+    <div class="tiles"><button class="s" id="sd">Word report</button><button class="s" id="sw">WhatsApp text</button><button class="s" id="se">Email</button><button class="s" id="sc">Copy text</button></div>
+    <div class="toast" id="toast"></div>
+    <details><summary>Preview text report</summary><pre id="prev"></pre></details>
+    <div class="tiles" style="grid-template-columns:1fr"><button class="p" id="cl">Close day</button></div>
+  </div>
+  <h2>Closed days</h2>
+  <div class="card" id="hist"></div>
+</section>
+
+<section data-v="set" hidden>
+  <h2>Sign-off &amp; Signature Settings</h2>
   <div class="card g">
     <label>Prepared by<input id="prep" data-c="prep" placeholder="Name"></label>
     <label>Checked by<input id="chk" data-g="chk" placeholder="Name"></label>
@@ -166,24 +180,18 @@ pre{white-space:pre-wrap;background:var(--fld);border-radius:12px;padding:10px;f
     </div>
     <label class="full">Notes for back office<textarea id="notes" data-g="notes" rows="2" placeholder="Anything back office should know"></textarea></label>
   </div>
-  <h2>Send to back office</h2>
+  <h2>Settings &amp; Security</h2>
   <div class="card">
-    <button class="p" id="sp">Share PDF report</button>
-    <div class="tiles"><button class="s" id="sd">Word report</button><button class="s" id="sw">WhatsApp text</button><button class="s" id="se">Email</button><button class="s" id="sc">Copy text</button></div>
-    <div class="toast" id="toast"></div>
-    <details><summary>Settings &amp; Security</summary><div class="g" style="margin-top:8px">
+    <div class="g">
       <label class="full">Company name<input id="co" data-c="co"></label>
       <label>Back office WhatsApp<input id="wa" data-c="wa" inputmode="tel" placeholder="260971234567"></label>
       <label>Back office email<input id="em" data-c="em" inputmode="email" placeholder="office@company.com"></label>
       <label>Cash holding limit<input id="chl" data-c="chl" inputmode="decimal" placeholder="0.00"></label>
       <label>App PIN (4 digits)<input id="pin-set" inputmode="numeric" maxlength="4" placeholder="Leave blank = off"></label>
       <div class="full" id="install-box" hidden><button type="button" class="s" id="install-btn">Install App on Home Screen</button></div>
-    </div></details>
-    <details><summary>Preview text report</summary><pre id="prev"></pre></details>
-    <div class="tiles" style="grid-template-columns:1fr"><button class="p" id="cl">Close day</button></div>
+    </div>
+    <div class="toast" id="set-toast"></div>
   </div>
-  <h2>Closed days</h2>
-  <div class="card" id="hist"></div>
 </section>
 </main>
 
@@ -284,7 +292,7 @@ function text(){const m=model(),K=(l,v)=>l+': '+F(v),L=['*'+cfg.co+'*','*DAILY C
 
 function pdf(){
   if(!window.jspdf)throw new Error('Offline PDF unavailable');
-  const {jsPDF}=window.jspdf,d=new jsPDF({unit:'pt',format:'a4'}),W=d.internal.pageSize.getWidth(),m=model();
+  const {jsPDF}=window.jspdf,d=new jsPDF({unit:'pt',format:'a4'}),W=d.internal.pageSize.getWidth();
   d.setFont('helvetica','bold');d.setFontSize(16);d.text(cfg.co,W/2,42,{align:'center'});d.setFontSize(11);d.text('DAILY CASH CONTROL SUMMARY',W/2,60,{align:'center'});
   d.setFont('helvetica','normal');d.setFontSize(10);d.text('Branch / counter: '+(cfg.branch||'-'),40,84);d.text('Date: '+dl(),W-40,84,{align:'right'});
   let y=96;
@@ -357,7 +365,6 @@ function render(){
   update()}
 
 function update(){const m=model();
-  /* Opening balance carried vs edited status */
   const ob=$('#ob-meta');
   if(ob){
     if(S.coCarry!==''&&!S.coEdited){ob.innerHTML=`<span class="chip ok">Carried over from last close (${F(N(S.coCarry))})</span>`}
@@ -378,7 +385,6 @@ function update(){const m=model();
   $('#sur').innerHTML=sur;$('#r5').innerHTML=sur;
   $('#cc1').textContent=S2(m.tc);$('#cc2').textContent=F(m.pt);$('#r1').textContent=S2(m.wc);$('#r2').textContent=S2(r2(m.tc-m.wc));$('#r3').textContent=S2(m.tc);$('#r4').textContent=F(m.pt);
 
-  /* Cash holding limit red warning */
   $('#chl-warn').hidden=!m.overLim;
   if(m.overLim)$('#chl-warn-txt').textContent=`Physical cash (${F(m.pt)}) exceeds branch limit (${F(m.lim)}) by ${F(m.excess)}`;
   $('#chlr').innerHTML=m.lim?`<span>Cash holding limit</span><b class="${m.overLim?'neg':''}">${F(m.lim)}${m.overLim?' ⚠️ (+'+F(m.excess)+' over)':''}</b>`:'';
@@ -416,9 +422,14 @@ const resizeSigs=()=>{fitPrep();fitChk()};
 window.addEventListener('resize',resizeSigs);
 
 /* Tabs */
-const IC={s:'M4 6h16M4 12h16M4 18h10',v:'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',c:'M3 7h18v10H3zM12 9.5a2.5 2.5 0 100 5 2.5 2.5 0 000-5',r:'M7 3h8l4 4v14H7zM15 3v4h4M10 12h6M10 16h6'};
-$('#nav').innerHTML=[['s','Day'],['v','Services'],['c','Cash'],['r','Report']].map(([k,l])=>`<button data-t="${k}"><svg viewBox="0 0 24 24"><path d="${IC[k]}"/></svg>${l}</button>`).join('');
-function tab(t){$$('section[data-v]').forEach(s=>s.hidden=s.dataset.v!==t);$$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));if(t==='r')setTimeout(resizeSigs,20);scrollTo(0,0)}
+const IC={
+  s:'M4 6h16M4 12h16M4 18h10',
+  v:'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',
+  r:'M7 3h8l4 4v14H7zM15 3v4h4M10 12h6M10 16h6',
+  set:'M12 15.5A3.5 3.5 0 1 0 12 8.5a3.5 3.5 0 0 0 0 7zm7.4-2.5c.04-.33.06-.66.06-1s-.02-.67-.06-1l2.1-1.6a.5.5 0 0 0 .12-.64l-2-3.46a.5.5 0 0 0-.6-.22l-2.48 1a7.4 7.4 0 0 0-1.73-1l-.38-2.64A.5.5 0 0 0 13.9 2h-4a.5.5 0 0 0-.5.42L9.02 5.06a7.4 7.4 0 0 0-1.73 1l-2.48-1a.5.5 0 0 0-.6.22l-2 3.46a.5.5 0 0 0 .12.64l2.1 1.6c-.04.33-.06.66-.06 1s.02.67.06 1l-2.1 1.6a.5.5 0 0 0-.12.64l2 3.46a.5.5 0 0 0 .6.22l2.48-1c.52.4 1.1.74 1.73 1l.38 2.64a.5.5 0 0 0 .5.42h4a.5.5 0 0 0 .5-.42l.38-2.64c.63-.26 1.21-.6 1.73-1l2.48 1a.5.5 0 0 0 .6-.22l2-3.46a.5.5 0 0 0-.12-.64l-2.1-1.6z'
+};
+$('#nav').innerHTML=[['s','Day'],['v','Services'],['r','Report'],['set','Settings']].map(([k,l])=>`<button data-t="${k}"><svg viewBox="0 0 24 24"><path d="${IC[k]}"/></svg>${l}</button>`).join('');
+function tab(t){$$('section[data-v]').forEach(s=>s.hidden=s.dataset.v!==t);$$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));if(t==='set')setTimeout(resizeSigs,20);scrollTo(0,0)}
 
 /* Quick formula keys */
 let cur=null;const keys=$('#keys'),vv=window.visualViewport;
@@ -439,7 +450,7 @@ keys.addEventListener('click',e=>{const k=e.target.dataset.ins;if(!cur||!k)retur
 document.addEventListener('input',e=>{
   const t=e.target,d=t.dataset;
   if(t.id==='svc-search'){svcQuery=t.value;renderServices();update();return}
-  if(t.id==='pin-set'){const clean=t.value.replace(/\D/g,'').slice(0,4);t.value=clean;if(clean.length===4||clean.length===0){cfg.pin=clean;$('#lockbtn').hidden=!clean;save()}return}
+  if(t.id==='pin-set'){const clean=t.value.replace(/\D/g,'').slice(0,4);t.value=clean;if(clean.length===4||clean.length===0){cfg.pin=clean;$('#lockbtn').hidden=!clean;$('#set-toast').textContent=clean?'PIN updated':'PIN disabled';setTimeout(()=>$('#set-toast').textContent='',3000);save()}return}
   if(d.c)cfg[d.c]=t.value;else if(d.g)sv(d.g,t.value);else return;
   update()
 });
@@ -477,7 +488,7 @@ $('#cl').onclick=()=>{const m=model(),b=$('#cl');
   H.unshift({date:S.date,branch:cfg.branch,ok:m.ok,tc:S2(m.tc),txt:text()});H=H.slice(0,30);
   const carry=String(r2(m.has?m.pt:m.tc));
   const n=fresh();n.p=S.p.map(p=>mk(p.n,p.k,p.fl));n.co=carry;n.coCarry=carry;n.coEdited=false;S=n;
-  render();resizeSigs();hist();tab('s');toast('Day closed & opening balance carried forward')};
+  render();hist();tab('s');toast('Day closed & opening balance carried forward')};
 
 function hist(){$('#hist').innerHTML=H.length?H.slice(0,20).map((h,i)=>`<div class="h">
   <div class="ht"><b>${new Date(h.date+'T00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'2-digit'})}</b>${h.branch?' · '+esc(h.branch):''}${h.tc?'<div class="sub" style="margin:0">Closing '+esc(h.tc)+'</div>':''}</div>
