@@ -32,6 +32,7 @@ body.noanim button:active{transform:none}
 /* Toggle switch */
 .tgl{display:inline-flex;align-items:center;gap:8px;background:none;border:0;padding:4px;cursor:pointer;color:inherit}
 .tgl:active{transform:none}
+.tgl .tl{font-size:13px;color:var(--mut)}
 .trk{position:relative;width:46px;height:28px;border-radius:99px;flex:none;background:var(--line2);transition:background-color .2s}
 .trk i{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s cubic-bezier(.3,.7,.4,1)}
 .tgl[aria-checked="true"] .trk{background:var(--brandbg)}
@@ -47,9 +48,8 @@ body.noanim button:active{transform:none}
 .swr span{display:block;font-size:16px}
 .swr small{display:block;color:var(--mut);font-size:13px;margin-top:2px}
 
-/* Hide amounts: blur numbers, show dots in boxes */
-.hide .mask,.hide .ex>b,.hide .fx,.hide .pc .r,.hide .cr-tbl td+td,.hide .h .sub,.hide #chl-warn-txt,.hide #prev{filter:blur(8px)}
-.hide input[data-fx]:not(:focus){-webkit-text-security:disc;text-security:disc}
+/* Hide: only the three balance figures in the header */
+.hide .mask{filter:blur(8px)}
 
 .head{position:sticky;top:0;z-index:20;background:linear-gradient(160deg,var(--hd1),var(--hd2));color:var(--hdink);padding:calc(env(safe-area-inset-top,0px) + 12px) 16px 16px;border-radius:0 0 24px 24px}
 .r2{display:flex;gap:8px;align-items:center;justify-content:space-between}
@@ -72,6 +72,7 @@ h2{font-size:14px;font-weight:600;color:var(--mut);margin:24px 4px 8px}
 .ok{background:var(--okbg);color:var(--ok)}.bad{background:var(--badbg);color:var(--bad)}.warn{background:var(--warnbg);color:var(--warn)}
 .neg{color:var(--bad)}.pos{color:var(--ok)}
 .x{border:0;background:none;color:var(--mut);font-size:22px;padding:0 8px;cursor:pointer}
+.x.arm{color:var(--bad);font-size:14px;font-weight:700}
 .g{display:grid;grid-template-columns:1fr 1fr;gap:12px}.full{grid-column:1/-1}
 label{display:block;font-size:13px;color:var(--mut)}
 input,textarea,select{width:100%;font:inherit;font-size:17px;font-variant-numeric:tabular-nums;color:var(--ink);background:var(--fld);border:1px solid transparent;border-radius:12px;padding:12px;margin-top:4px;transition:border-color .15s,box-shadow .15s}
@@ -111,6 +112,9 @@ button.p{background:var(--brandbg);color:var(--brandink)}
 button.s{background:var(--card);color:var(--brand);border-color:var(--line2)}
 button.d{background:var(--act);color:#fff}
 button.dng{color:var(--bad);border-color:var(--bad)}
+button.sm,button.wk{width:42px;min-height:42px;padding:0;border-radius:12px;font-size:15px}
+button.wk{width:44px;min-height:44px;font-size:22px}
+button.sm:disabled,button.wk:disabled{opacity:.35}
 button.lk{background:none;border:0;color:var(--brand);font-weight:600;padding:10px 4px;font-size:14px;cursor:pointer}
 .lk-row{display:flex;justify-content:space-between;gap:8px;margin-top:6px}
 button.row{display:flex;align-items:center;justify-content:space-between;width:100%;background:none;border:0;border-top:1px solid var(--line);color:var(--ink);padding:15px 4px;font-size:16px;text-align:left;cursor:pointer;min-height:52px;border-radius:0}
@@ -132,6 +136,17 @@ pre{white-space:pre-wrap;background:var(--fld);border-radius:12px;padding:10px;f
 .sig-wrap{border:1.5px dashed var(--line2);border-radius:12px;background:#fff;position:relative;margin-top:4px;touch-action:none}
 .sig-wrap canvas{display:block;width:100%;height:110px;border-radius:12px;cursor:crosshair}
 .sig-clr{position:absolute;top:6px;right:6px;border:0;background:rgba(0,0,0,.08);color:#333;border-radius:8px;padding:5px 9px;font-size:12px;font-weight:600;cursor:pointer}
+
+/* Weekly summary */
+.wkh{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.wkt{flex:1;text-align:center}.wkt b{display:block}
+.rs{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+
+/* Manage services */
+.mg{padding:12px 0}.mg+.mg{border-top:1px solid var(--line)}
+.mgt{display:flex;align-items:center;gap:10px}.mgt input{margin:0;flex:1;min-width:0}
+.mgb{display:flex;align-items:center;gap:8px;margin-top:10px}
+.mgb .sp{flex:1}
 
 /* Menu drawer: plain, slides in from the right (where the Menu tab is) */
 #drawer{position:fixed;inset:0;z-index:80}
@@ -232,7 +247,7 @@ pre{white-space:pre-wrap;background:var(--fld);border-radius:12px;padding:10px;f
   <div class="r2">
     <input id="branch" data-c="branch" placeholder="Branch name & counter" aria-label="Branch name and counter">
     <input type="date" id="date" data-g="date" aria-label="Date">
-    <button class="tgl" id="eye" role="switch" aria-checked="false" aria-label="Hide amounts"><span>Hide</span><span class="trk"><i></i></span></button>
+    <button class="tgl" id="eye" role="switch" aria-checked="false" aria-label="Hide balance figures"><span>Hide</span><span class="trk"><i></i></span></button>
   </div>
   <div class="r2 mid"><div><div class="lbl">Total closing balance</div><div class="amt mask" id="hamt"></div></div><span class="pill" id="hpill"></span></div>
   <div class="r2">
@@ -319,6 +334,16 @@ pre{white-space:pre-wrap;background:var(--fld);border-radius:12px;padding:10px;f
     <button type="button" class="s dng" id="clr-day" style="margin-top:8px">Clear day inputs</button>
   </div>
 
+  <h2>Weekly summary</h2>
+  <div class="card">
+    <div class="wkh">
+      <button type="button" class="s wk" data-wk="-1" aria-label="Previous week">‹</button>
+      <div class="wkt"><b id="wk-title"></b><span class="sub" id="wk-sub" style="margin:0"></span></div>
+      <button type="button" class="s wk" data-wk="1" id="wk-next" aria-label="Next week">›</button>
+    </div>
+    <div id="wk-body"></div>
+  </div>
+
   <h2>Closed days</h2>
   <div class="card" id="hist"></div>
 </section>
@@ -358,6 +383,13 @@ pre{white-space:pre-wrap;background:var(--fld);border-radius:12px;padding:10px;f
         </div>
       </div>
 
+      <div class="pane" data-pane="svcs" hidden>
+        <div class="card">
+          <p class="sub">Rename, reorder or hide services you don’t use. A hidden service comes back on its own if you enter figures for it. Add new services from the Day tab.</p>
+          <div id="mgr"></div>
+        </div>
+      </div>
+
       <div class="pane" data-pane="sign" hidden>
         <div class="card g">
           <label>Prepared by<input id="prep" data-c="prep" placeholder="Name"></label>
@@ -376,8 +408,8 @@ pre{white-space:pre-wrap;background:var(--fld);border-radius:12px;padding:10px;f
 
       <div class="pane" data-pane="priv" hidden>
         <div class="card">
-          <p class="sub">The Hide switch at the top of the screen blurs every amount. Choose when it switches on by itself.</p>
-          <div class="swr"><span>Start with amounts hidden<small>Hidden each time the app opens</small></span><button type="button" class="tgl" role="switch" aria-checked="false" data-sw="hideStart" aria-label="Start with amounts hidden"><span class="trk"><i></i></span></button></div>
+          <p class="sub">The Hide switch at the top of the screen blurs the closing balance, physical cash and difference in the header. Choose when it switches on by itself.</p>
+          <div class="swr"><span>Start with balance hidden<small>Hidden each time the app opens</small></span><button type="button" class="tgl" role="switch" aria-checked="false" data-sw="hideStart" aria-label="Start with balance hidden"><span class="trk"><i></i></span></button></div>
           <div class="swr"><span>Hide when app is minimized<small>Hidden as soon as you switch away</small></span><button type="button" class="tgl" role="switch" aria-checked="false" data-sw="hideBg" aria-label="Hide when app is minimized"><span class="trk"><i></i></span></button></div>
         </div>
       </div>
@@ -389,7 +421,7 @@ pre{white-space:pre-wrap;background:var(--fld);border-radius:12px;padding:10px;f
           </label>
           <label style="margin-top:12px">Currency symbol<input id="cur-set" maxlength="4" placeholder="K" autocomplete="off"></label>
           <div class="swr" style="margin-top:8px"><span>Button animations<small>Press effect, ripple and screen fades</small></span><button type="button" class="tgl" role="switch" aria-checked="true" data-sw="anim" aria-label="Button animations"><span class="trk"><i></i></span></button></div>
-          <div class="swr"><span>Vibrate on tap<small>A short buzz when you press a button</small></span><button type="button" class="tgl" role="switch" aria-checked="false" data-sw="haptic" aria-label="Vibrate on tap"><span class="trk"><i></i></span></button></div>
+          <div class="swr"><span>Vibrate on important actions<small>Sending reports, closing the day, posting to the log and erasing data</small></span><button type="button" class="tgl" role="switch" aria-checked="false" data-sw="haptic" aria-label="Vibrate on important actions"><span class="trk"><i></i></span></button></div>
         </div>
       </div>
 
@@ -441,7 +473,8 @@ const SLOTS=['10:00','12:00','14:00','16:00','18:00','Closing'];
 const SLOT_MINS={'10:00':600,'12:00':720,'14:00':840,'16:00':960,'18:00':1080,'Closing':1200};
 const VAR_REASONS=['Unrecorded expense','Change / note error','Pending float / counter transfer','System / posting delay','Other'];
 const SV=[['Airtel Money','send'],['MTN Mobile','dep'],['FNB','dep'],['Indo','dep'],['Zanaco','dep'],['Zoona','send'],['Airtel Bulk','send',1],['MTN Bulk','send',1]];
-const mk=(n,k,f)=>({n,k,fl:!!f,a:'',fw:'',b:'',ef:'',tw:''});
+const mk=(n,k,f)=>({n,k,fl:!!f,hide:false,a:'',fw:'',b:'',ef:'',tw:''});
+const reset=p=>({...mk(p.n,p.k,p.fl),hide:!!p.hide});
 const emptySlots=()=>Object.fromEntries(SLOTS.map(t=>[t,'']));
 const emptySent=()=>Object.fromEntries(SLOTS.map(t=>[t,false]));
 const fresh=()=>({date:today(),p:SV.map(x=>mk(...x)),co:'',coCarry:'',coEdited:false,boi:'',c2n:'',c2i:'',boo:'',c2o:'',ex:[{n:'Transport',v:''},{n:'Airtime',v:''}],dn:NOTES.map(()=>''),cr:emptySlots(),crSent:emptySent(),varReason:'',ovWa:'',ovEm:'',notes:'',chk:'',sigPrep:'',sigChk:''});
@@ -451,9 +484,12 @@ S.cr=Object.assign(emptySlots(),S.cr||{});
 S.crSent=Object.assign(emptySent(),S.crSent||{});
 let H=ls.get('eod.h',[]),CRLog=ls.get('eod.crlog',[]),Profiles=ls.get('eod.profiles',[]),hid=ls.get('eod.hide',false);
 if(cfg.hideStart)hid=true;
-let svcQuery='',crBranchFilter='';
+let svcQuery='',crBranchFilter='',weekOff=0,rmArm=-1;
 
 const dotsHtml=()=>'<span class="dots-loader" aria-hidden="true"><i></i><i></i><i></i></span>';
+
+/* Vibration: only for important actions */
+const buzz=(p=15)=>{if(cfg.haptic&&navigator.vibrate){try{navigator.vibrate(p)}catch(x){}}};
 
 /* Theme and display preferences */
 function applyTheme(){const t=cfg.theme;if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);else document.documentElement.removeAttribute('data-theme')}
@@ -461,10 +497,9 @@ function applyPrefs(){document.body.classList.toggle('noanim',cfg.anim===false)}
 function renderSwitches(){$$('[data-sw]').forEach(b=>b.setAttribute('aria-checked',String(!!cfg[b.dataset.sw])))}
 function renderBkInfo(){const t=cfg.lastBackup;$('#bk-last').textContent=t?'Last backup: '+new Date(t).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}):'No backup saved yet.'}
 
-/* Press ripple + optional vibration on every button */
+/* Press ripple on every button */
 document.addEventListener('pointerdown',e=>{
   const b=e.target.closest('button');if(!b||b.disabled)return;
-  if(cfg.haptic&&navigator.vibrate){try{navigator.vibrate(8)}catch(x){}}
   if(cfg.anim===false||b.classList.contains('tgl'))return;
   const r=b.getBoundingClientRect(),s=Math.max(r.width,r.height)*2,sp=document.createElement('span');
   sp.className='rip';sp.style.cssText=`width:${s}px;height:${s}px;left:${e.clientX-r.left-s/2}px;top:${e.clientY-r.top-s/2}px`;
@@ -488,6 +523,7 @@ const ICO={
   settings:'M4 7h10M18 7h2M4 17h2M10 17h10M14 4v6M6 14v6',
   sign:'M4 20l4-1 11-11-3-3L5 16zM14 6l3 3',
   co:'M3 8h18v12H3zM9 8V5h6v3',
+  svcs:'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',
   priv:'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 100 6 3 3 0 000-6',
   disp:'M12 3v2M12 19v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M3 12h2M19 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4M12 8a4 4 0 100 8 4 4 0 000-8',
   sec:'M6 11h12v9H6zM8 11V8a4 4 0 018 0v3',
@@ -496,9 +532,9 @@ const ICO={
   lock:'M6 11h12v9H6zM8 11V8a4 4 0 018 0v3'
 };
 const MENU=[['prof','Branch profiles'],['settings','Settings'],['install','Install app','mi-install'],['lock','Lock app now','mi-lock']];
-const SETM=[['co','Company & contacts'],['sign','Sign-off & signatures'],['priv','Privacy'],['disp','Display & feel'],['sec','Security'],['bk','Backup & data']];
-const TITLES={settings:'Settings',prof:'Branch profiles',co:'Company & contacts',sign:'Sign-off & signatures',priv:'Privacy',disp:'Display & feel',sec:'Security',bk:'Backup & data'};
-const PARENT={settings:'',prof:'',co:'settings',sign:'settings',priv:'settings',disp:'settings',sec:'settings',bk:'settings'};
+const SETM=[['co','Company & contacts'],['svcs','Manage services'],['sign','Sign-off & signatures'],['priv','Privacy'],['disp','Display & feel'],['sec','Security'],['bk','Backup & data']];
+const TITLES={settings:'Settings',prof:'Branch profiles',co:'Company & contacts',svcs:'Manage services',sign:'Sign-off & signatures',priv:'Privacy',disp:'Display & feel',sec:'Security',bk:'Backup & data'};
+const PARENT={settings:'',prof:'',co:'settings',svcs:'settings',sign:'settings',priv:'settings',disp:'settings',sec:'settings',bk:'settings'};
 const rowHtml=([k,l,id])=>`<button type="button" class="mrow" data-menu="${k}"${id?` id="${id}"`:''}><span class="mic"><svg viewBox="0 0 24 24"><path d="${ICO[k]}"/></svg></span><span>${l}</span></button>`;
 $('#menu-list').innerHTML=MENU.map(rowHtml).join('');
 $('#set-list').innerHTML=SETM.map(rowHtml).join('');
@@ -512,6 +548,7 @@ function showPane(p){
   $('#mbody').scrollTop=0;
   if(p==='sign')setTimeout(resizeSigs,40);
   if(p==='bk')renderBkInfo();
+  if(p==='svcs')renderManager();
 }
 function openMenu(){refreshMenu();showPane('');drawer.hidden=false;$('#navmenu').classList.add('on');requestAnimationFrame(()=>requestAnimationFrame(()=>drawer.classList.add('open')))}
 function closeMenu(){drawer.classList.remove('open');$('#navmenu').classList.remove('on');setTimeout(()=>{drawer.hidden=true},230)}
@@ -541,8 +578,8 @@ $('#pin-pad').onclick=e=>{
     $('#pin-verifying').hidden=false;
     setTimeout(()=>{
       $('#pin-verifying').hidden=true;
-      if(pinBuf===String(cfg.pin)){unlocked=true;pinBuf='';renderPinDots();$('#pin-lock').hidden=true;resizeSigs()}
-      else{$('#pin-err').textContent='Incorrect PIN. Try again.';pinBuf='';renderPinDots()}
+      if(pinBuf===String(cfg.pin)){unlocked=true;pinBuf='';renderPinDots();$('#pin-lock').hidden=true;resizeSigs();buzz(15)}
+      else{$('#pin-err').textContent='Incorrect PIN. Try again.';pinBuf='';renderPinDots();buzz([40,60,40])}
     },180);
   }
 };
@@ -648,6 +685,32 @@ function renderCashReporting(){
   </tbody></table>`:'<p class="sub" style="margin-top:12px">Nothing in the log yet.</p>';
 }
 
+/* Weekly summary (Monday to Sunday, from closed days) */
+const isoD=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+function renderWeek(){
+  const now=new Date(),dow=(now.getDay()+6)%7;
+  const s=new Date(now.getFullYear(),now.getMonth(),now.getDate()-dow+weekOff*7),e=new Date(s.getFullYear(),s.getMonth(),s.getDate()+6);
+  const a0=isoD(s),a1=isoD(e),fd=d=>d.toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+  const rows=H.filter(h=>h.date>=a0&&h.date<=a1&&(h.branch||'')===(cfg.branch||'')),nums=rows.filter(h=>h.n);
+  $('#wk-title').textContent=weekOff===0?'This week':weekOff===-1?'Last week':fd(s)+' – '+fd(e);
+  $('#wk-sub').textContent=fd(s)+' – '+fd(e)+(cfg.branch?' · '+cfg.branch:'');
+  $('#wk-next').disabled=weekOff>=0;
+  if(!rows.length){$('#wk-body').innerHTML='<p class="sub" style="margin:0">No closed days in this week yet. Close a day and it shows up here.</p>';return}
+  const sm=f=>r2(nums.reduce((t,h)=>t+(f(h)||0),0)),bal=rows.filter(h=>h.ok).length;
+  const dfs=nums.filter(h=>h.df!=null),net=r2(dfs.reduce((t,h)=>t+h.df,0)),worst=dfs.reduce((w,h)=>(!w||h.df<w.df)?h:w,null);
+  const cnt={};rows.filter(h=>!h.ok&&h.why).forEach(h=>{cnt[h.why]=(cnt[h.why]||0)+1});
+  const top=Object.entries(cnt).sort((x,y)=>y[1]-x[1]).slice(0,3);
+  $('#wk-body').innerHTML=
+    `<div class="ex"><span>Days closed</span><b>${rows.length}</b></div>
+     <div class="ex"><span>Balanced days</span><b>${bal} of ${rows.length}</b></div>
+     <div class="ex"><span>Deposits / sent</span><b>${F(sm(h=>h.dep))}</b></div>
+     <div class="ex"><span>Withdrawals / paid</span><b>${F(sm(h=>h.wd))}</b></div>
+     <div class="ex t"><span>Net surplus / (shortage)</span><b class="${net<0&&!z(net)?'neg':''}">${sgF(net)}</b></div>`+
+    (worst&&worst.df<-.004?`<div class="ex"><span>Biggest shortage</span><b class="neg">(${F(worst.df)}) · ${fd(new Date(worst.date+'T00:00'))}</b></div>`:'')+
+    (top.length?`<div class="rs">${top.map(([w,c])=>`<span class="chip bad">${esc(w)} · ${c}×</span>`).join('')}</div>`:(rows.length>bal?'<p class="sub" style="margin:10px 0 0">No shortage reasons were tagged this week.</p>':''))+
+    (rows.length>nums.length?'<p class="sub" style="margin:10px 0 0">Days closed before totals were tracked are counted, but their amounts are not included.</p>':'');
+}
+
 function combinedNotes(){
   const base=S.notes.trim(),vr=(model().has&&!model().ok&&S.varReason)?`[Variance Reason: ${S.varReason}]`:'';
   return [vr,base].filter(Boolean).join(' · ');
@@ -655,7 +718,7 @@ function combinedNotes(){
 
 function tables(){const m=model();return[
   {h:['WESTERN UNION','AMOUNT'],c:'#ffeb3b',u:1,r:[['Opening balance',a(m.co)],...m.inn.filter(x=>x[1]).map(x=>[x[0],a(x[1])]),['TOTAL CASH AVAILABLE',a(m.av)],...m.out.filter(x=>x[1]).map(x=>[x[0],a(x[1])]),['TOTAL CASH UTILISED',a(m.ut)],['CLOSING BALANCE - WU',a(m.wc)]]},
-  {h:['SERVICE','OUTBOUND / DEPOSIT','FROM WU','INBOUND / WITHDRAW','E-FLOAT','TO WU','CLOSING'],c:'#f4a7a0',r:S.p.map((p,i)=>[p.n,a(N(p.a)),a(N(p.fw)),a(N(p.b)),a(N(p.ef)),a(N(p.tw)),a(m.sv[i].cl)])},
+  {h:['SERVICE','OUTBOUND / DEPOSIT','FROM WU','INBOUND / WITHDRAW','E-FLOAT','TO WU','CLOSING'],c:'#f4a7a0',r:S.p.map((p,i)=>({p,i})).filter(o=>!(o.p.hide&&!m.sv[o.i].active)).map(o=>[o.p.n,a(N(o.p.a)),a(N(o.p.fw)),a(N(o.p.b)),a(N(o.p.ef)),a(N(o.p.tw)),a(m.sv[o.i].cl)])},
   {h:['NOTE','QUANTITY','AMOUNT'],c:'#e9e5d8',u:1,r:[...m.ph.map(r=>[String(r[0]),r[1]?String(r[1]):'',a(r[2])]),['TOTAL','',a(m.pt)]]},
   {h:['SUMMARY','AMOUNT'],c:'#dbe7df',u:1,r:[['TOTAL CLOSING BALANCE',a(m.tc)],['PHYSICAL CASH',a(m.pt)],['SURPLUS / (SHORTAGE)',m.has?a(m.df):'-'],...(m.lim?[['CASH HOLDING LIMIT',a(m.lim)],...(m.overLim?[['EXCESS OVER LIMIT',a(m.excess)]]:[])]:[])]},
   {h:['TIME SLOT','CASH ON HAND'],c:'#e3ecf7',u:1,r:SLOTS.map(t=>[t,N(S.cr[t])?a(N(S.cr[t])):'-'])}]}
@@ -704,6 +767,7 @@ function word(){const tb=t=>`<table><tr>${t.h.map((h,i)=>`<th style="background:
   return `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>Daily cash control</title><style>body{font-family:Calibri,Arial,sans-serif;font-size:10pt}table{border-collapse:collapse;width:100%;margin-bottom:12pt}td,th{border:1px solid #999;padding:3px 6px}h1,h2{text-align:center;margin:0}</style></head><body><h1>${esc(cfg.co)}</h1><h2>DAILY CASH CONTROL SUMMARY</h2><p>Branch / counter: ${esc(cfg.branch||'-')} &nbsp;&nbsp;&nbsp; Date: ${dl()}</p>${tables().map(tb).join('')}<p>Prepared by: ${esc(cfg.prep||'____________')} &nbsp; Signature: ${sp}</p><p>Checked by: ${esc(S.chk||'____________')} &nbsp; Signature: ${sc}</p>${nt?'<p>Notes: '+esc(nt)+'</p>':''}</body></html>`}
 
 async function send(kind){
+  buzz(15);
   const btn=kind==='pdf'?$('#sp'):$('#sd'),orig=btn.innerHTML.replace(/<span class="rip"[^>]*><\/span>/g,'');
   btn.innerHTML=(kind==='pdf'?'Building PDF':'Building Word')+dotsHtml();
   try{
@@ -728,10 +792,23 @@ function renderServices(){
   const m=model(),q=svcQuery.trim().toLowerCase();
   $('#svc').innerHTML=S.p.map((p,i)=>{
     const d=p.k==='dep',g=f=>`p.${i}.${f}`,act=m.sv[i].active;
-    const hide=q&&!p.n.toLowerCase().includes(q);
-    return `<details class="card sv${act?' active':''}" id="sv-card-${i}"${hide?' hidden':''}><summary>${av(p.n)}<b>${esc(p.n)}</b><span class="chip mask" id="n${i}"></span><button class="x" data-rm="${i}" aria-label="Remove ${esc(p.n)}">×</button></summary>
+    const hide=(q&&!p.n.toLowerCase().includes(q))||(p.hide&&!act);
+    return `<details class="card sv${act?' active':''}" id="sv-card-${i}"${hide?' hidden':''}><summary>${av(p.n)}<b>${esc(p.n)}</b><span class="chip" id="n${i}"></span><button class="x" data-rm="${i}" aria-label="Remove ${esc(p.n)}">×</button></summary>
     <div class="g"><label>${d?'Deposit':'Outbound (send)'}${fi(g('a'))}</label><label>From Western Union${fi(g('fw'))}</label>
     <label>${d?'Withdraw':'Inbound (paid)'}${fi(g('b'))}</label>${p.fl?`<label>E-float purchase${fi(g('ef'))}</label>`:''}<label>To Western Union${fi(g('tw'))}</label></div></details>`}).join('');
+}
+
+function renderManager(){
+  const m=model();
+  $('#mgr').innerHTML=S.p.map((p,i)=>`<div class="mg">
+    <div class="mgt">${av(p.n)}<input data-sn="${i}" value="${esc(p.n)}" aria-label="Service name"></div>
+    <div class="mgb">
+      <button type="button" class="s sm" data-mv="${i}:-1" aria-label="Move up"${i===0?' disabled':''}>▲</button>
+      <button type="button" class="s sm" data-mv="${i}:1" aria-label="Move down"${i===S.p.length-1?' disabled':''}>▼</button>
+      <span class="sp">${m.sv[i].active?'<span class="chip">Has entries</span>':''}</span>
+      <button type="button" class="tgl" role="switch" aria-checked="${!p.hide}" data-sh="${i}" aria-label="Show ${esc(p.n)} on the Day tab"><span class="tl">Show</span><span class="trk"><i></i></span></button>
+      <button type="button" class="x${rmArm===i?' arm':''}" data-mrm="${i}" aria-label="Remove ${esc(p.n)}">${rmArm===i?'Remove?':'×'}</button>
+    </div></div>`).join('')||'<p class="sub">No services yet. Add one from the Day tab.</p>';
 }
 
 function render(){
@@ -760,17 +837,18 @@ function render(){
     <div class="card"><div class="ex"><span>Total closing balance</span><b id="cc1"></b></div><div class="ex"><span>Physical cash</span><b id="cc2"></b></div><div class="ex" id="chlr"></div></div>`;
   renderCashReporting();
   renderProfiles();
+  renderWeek();
   update()}
 
 function update(){const m=model();
   const ob=$('#ob-meta');
   if(ob){
-    if(S.coCarry!==''&&!S.coEdited){ob.innerHTML=`<span class="chip ok mask">Carried over from last close (${F(N(S.coCarry))})</span>`}
-    else if(S.coCarry!==''&&S.coEdited){ob.innerHTML=`<span class="chip warn mask">Edited (carried ${F(N(S.coCarry))})</span><button type="button" class="ob-link" id="ob-reset">Restore carried</button>`}
+    if(S.coCarry!==''&&!S.coEdited){ob.innerHTML=`<span class="chip ok">Carried over from last close (${F(N(S.coCarry))})</span>`}
+    else if(S.coCarry!==''&&S.coEdited){ob.innerHTML=`<span class="chip warn">Edited (carried ${F(N(S.coCarry))})</span><button type="button" class="ob-link" id="ob-reset">Restore carried</button>`}
     else{ob.innerHTML=`<span class="sub" style="margin:0">Manual opening entry</span>`}
   }
   m.sv.forEach((s,i)=>{
-    const c=$('#n'+i);if(c){c.textContent='Closing '+S2(s.cl);c.className='chip mask'+(z(s.cl)&&s.active?' ok':'')}
+    const c=$('#n'+i);if(c){c.textContent='Closing '+S2(s.cl);c.className='chip'+(z(s.cl)&&s.active?' ok':'')}
     const card=$('#sv-card-'+i);if(card)card.classList.toggle('active',s.active);
   });
   const al=(x,l)=>x.filter(r=>r[1]).map(r=>`<div class="ex"><span>${esc(r[0])} <i>auto</i></span><b>${F(r[1])}</b></div>`).join('')||`<p class="sub">${l}</p>`;
@@ -831,7 +909,7 @@ const IC={
 };
 $('#nav').innerHTML=[['s','Day'],['r','Report']].map(([k,l])=>`<button data-t="${k}"><svg viewBox="0 0 24 24"><path d="${IC[k]}"/></svg>${l}</button>`).join('')+
   `<button id="navmenu" aria-label="Open menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menu</button>`;
-function tab(t){$$('section[data-v]').forEach(s=>s.hidden=s.dataset.v!==t);$$('#nav button[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===t));if(t==='r')renderCashReporting();scrollTo(0,0)}
+function tab(t){$$('section[data-v]').forEach(s=>s.hidden=s.dataset.v!==t);$$('#nav button[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===t));if(t==='r'){renderCashReporting();renderWeek()}scrollTo(0,0)}
 
 /* Quick formula keys */
 let cur=null;const keys=$('#keys'),vv=window.visualViewport;
@@ -853,6 +931,7 @@ const setToast=m=>{$('#set-toast').textContent=m;setTimeout(()=>$('#set-toast').
 
 document.addEventListener('input',e=>{
   const t=e.target,d=t.dataset;
+  if(d.sn!=null){S.p[+d.sn].n=t.value;renderServices();update();return}
   if(t.id==='svc-search'){svcQuery=t.value;renderServices();update();return}
   if(t.id==='ov-wa'){S.ovWa=t.value;save();return}
   if(t.id==='ov-em'){S.ovEm=t.value;save();return}
@@ -882,13 +961,13 @@ const NOCONTACT='Add a WhatsApp number or email in Menu › Settings › Company
 function sendWa(txt){
   const n=activeWa();
   if(!n){toast(NOCONTACT,true);return false}
-  window.open('https://wa.me/'+n+'?text='+encodeURIComponent(txt),'_blank');
+  buzz(15);window.open('https://wa.me/'+n+'?text='+encodeURIComponent(txt),'_blank');
   return true;
 }
 function sendMail(subj,body){
   const em=activeEm();
   if(!em){toast(NOCONTACT,true);return false}
-  window.open('mailto:'+encodeURIComponent(em)+'?subject='+encodeURIComponent(subj)+'&body='+encodeURIComponent(body),'_blank');
+  buzz(15);window.open('mailto:'+encodeURIComponent(em)+'?subject='+encodeURIComponent(subj)+'&body='+encodeURIComponent(body),'_blank');
   return true;
 }
 function sendSlot(sl){
@@ -907,6 +986,18 @@ document.addEventListener('click',e=>{
   const sw=e.target.closest('[data-sw]');
   if(sw){const k=sw.dataset.sw;cfg[k]=!cfg[k];renderSwitches();applyPrefs();save();return}
 
+  const mv=e.target.closest('[data-mv]');
+  if(mv){const [i,dd]=mv.dataset.mv.split(':').map(Number),j=i+dd;if(j>=0&&j<S.p.length){[S.p[i],S.p[j]]=[S.p[j],S.p[i]];renderManager();renderServices();update()}return}
+  const sh=e.target.closest('[data-sh]');
+  if(sh){const i=+sh.dataset.sh;S.p[i].hide=!S.p[i].hide;renderManager();renderServices();update();return}
+  const mrm=e.target.closest('[data-mrm]');
+  if(mrm){const i=+mrm.dataset.mrm;
+    if(rmArm!==i){rmArm=i;renderManager();setTimeout(()=>{if(rmArm===i){rmArm=-1;renderManager()}},3500)}
+    else{rmArm=-1;S.p.splice(i,1);renderManager();renderServices();update()}
+    return}
+  const wk=e.target.closest('[data-wk]');
+  if(wk){weekOff=Math.min(0,weekOff+Number(wk.dataset.wk));renderWeek();return}
+
   if(e.target.id==='ob-reset'){S.co=S.coCarry;S.coEdited=false;render();return}
 
   const snap=e.target.closest('[data-snap]');
@@ -917,7 +1008,7 @@ document.addEventListener('click',e=>{
     const vals=Object.fromEntries(SLOTS.map(t=>[t,String(N(S.cr[t])||'')]));
     const idx=logIdx(),entry={date:S.date,branch:cfg.branch,vals};
     if(idx>-1)CRLog[idx]=entry;else CRLog.unshift(entry);
-    CRLog=CRLog.slice(0,45);renderCashReporting();save();toast(idx>-1?'Log updated':'Posted to log');return;
+    CRLog=CRLog.slice(0,45);renderCashReporting();save();buzz(15);toast(idx>-1?'Log updated':'Posted to log');return;
   }
   if(e.target.id==='cr-export-csv'){
     const rows=[['Date','Branch',...SLOTS],...CRLog.map(r=>[r.date,r.branch||'',...SLOTS.map(t=>N(r.vals[t])?r2(N(r.vals[t])):'')])];
@@ -946,12 +1037,13 @@ document.addEventListener('click',e=>{
   if(e.target.id==='bk-export'){
     cfg.lastBackup=new Date().toISOString();
     const payload={version:1,exportedAt:cfg.lastBackup,cfg,S,H,CRLog,Profiles};
-    const l=document.createElement('a');l.href=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}));l.download='DCC-Backup-'+today()+'.json';document.body.appendChild(l);l.click();l.remove();renderBkInfo();save();setToast('Backup saved');return;
+    const l=document.createElement('a');l.href=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}));l.download='DCC-Backup-'+today()+'.json';document.body.appendChild(l);l.click();l.remove();renderBkInfo();save();buzz(15);setToast('Backup saved');return;
   }
   if(e.target.id==='bk-import-btn'){$('#bk-file').click();return}
   if(e.target.id==='erase-all'){
     const b=e.target;
     if(!eraseArmed){eraseArmed=true;b.textContent='Tap again to erase everything';setTimeout(()=>{eraseArmed=false;b.textContent='Erase all data on this phone'},4000);return}
+    buzz([40,60,40]);
     ['eod.cfg','eod3.s','eod.h','eod.crlog','eod.profiles','eod.hide'].forEach(k=>{try{localStorage.removeItem(k)}catch(x){}});
     location.reload();return;
   }
@@ -978,7 +1070,7 @@ $('#bk-file').onchange=e=>{
       if(Array.isArray(data.H))H=data.H;
       if(Array.isArray(data.CRLog))CRLog=data.CRLog;
       if(Array.isArray(data.Profiles))Profiles=data.Profiles;
-      save();applyTheme();applyPrefs();initPin();render();hist();setToast('Backup restored successfully');
+      save();applyTheme();applyPrefs();initPin();render();hist();buzz(15);setToast('Backup restored successfully');
     }catch(err){setToast('That file is not a valid backup')}
   };
   r.readAsText(f);e.target.value='';
@@ -986,7 +1078,7 @@ $('#bk-file').onchange=e=>{
 
 $('#addp').onclick=()=>{const n=$('#newp').value.trim();if(n){S.p.push(mk(n,$('#newk').value));$('#newp').value='';renderServices();update()}};
 
-/* Hide amounts switch */
+/* Hide switch: only the header balance figures */
 const hideApply=()=>{document.body.classList.toggle('hide',hid);$('#eye').setAttribute('aria-checked',String(hid))};
 $('#eye').onclick=()=>{hid=!hid;ls.set('eod.hide',hid);hideApply();update()};
 
@@ -999,8 +1091,8 @@ let clearArmed=false;
 $('#clr-day').onclick=()=>{
   const b=$('#clr-day');
   if(!clearArmed){clearArmed=true;b.textContent='Tap again to wipe inputs';setTimeout(()=>{clearArmed=false;b.textContent='Clear day inputs'},4000);return}
-  clearArmed=false;b.textContent='Clear day inputs';
-  const keepDate=S.date,keepServices=S.p.map(p=>mk(p.n,p.k,p.fl)),keepChk=S.chk,keepSigPrep=S.sigPrep,keepSigChk=S.sigChk;
+  clearArmed=false;b.textContent='Clear day inputs';buzz([20,40,20]);
+  const keepDate=S.date,keepServices=S.p.map(reset),keepChk=S.chk,keepSigPrep=S.sigPrep,keepSigChk=S.sigChk;
   S=fresh();S.date=keepDate;S.p=keepServices;S.chk=keepChk;S.sigPrep=keepSigPrep;S.sigChk=keepSigChk;
   render();toast('Day inputs cleared (no balance carried forward)');
 };
@@ -1008,14 +1100,15 @@ $('#clr-day').onclick=()=>{
 let armed=false;
 $('#cl').onclick=()=>{const m=model(),b=$('#cl');
   if(!armed){armed=true;b.textContent=m.ok?'Tap again to close day':'Not balanced. Tap again to close anyway';setTimeout(()=>{armed=false;b.textContent='Close day'},4000);return}
-  armed=false;b.textContent='Close day';
+  armed=false;b.textContent='Close day';buzz([20,40,20]);
   const vals=Object.fromEntries(SLOTS.map(t=>[t,t==='Closing'?String(m.snapCash):String(N(S.cr[t])||'')]));
   const idx=logIdx(),entry={date:S.date,branch:cfg.branch,vals};
   if(idx>-1)CRLog[idx]=entry;else CRLog.unshift(entry);
   CRLog=CRLog.slice(0,45);
-  H.unshift({date:S.date,branch:cfg.branch,ok:m.ok,tc:S2(m.tc),txt:text()});H=H.slice(0,30);
+  const dep=r2(S.p.reduce((s,p)=>s+N(p.a),0)),wd=r2(S.p.reduce((s,p)=>s+N(p.b),0));
+  H.unshift({date:S.date,branch:cfg.branch,ok:m.ok,tc:S2(m.tc),txt:text(),n:1,dep,wd,df:m.has?m.df:null,why:(m.has&&!m.ok)?S.varReason:''});H=H.slice(0,60);
   const carry=String(r2(m.has?m.pt:m.tc));
-  const n=fresh();n.p=S.p.map(p=>mk(p.n,p.k,p.fl));n.co=carry;n.coCarry=carry;n.coEdited=false;S=n;
+  const n=fresh();n.p=S.p.map(reset);n.co=carry;n.coCarry=carry;n.coEdited=false;S=n;
   render();hist();tab('s');toast('Day closed. Opening balance carried forward.')};
 
 function hist(){$('#hist').innerHTML=H.length?H.slice(0,20).map((h,i)=>`<div class="h">
