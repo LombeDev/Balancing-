@@ -26,19 +26,41 @@ button:active{transform:scale(.96)}
 @keyframes fadein{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 section[data-v]:not([hidden]){animation:fadein .22s ease}
 @media (prefers-reduced-motion:reduce){.rip{display:none}button:active{transform:none}section[data-v]:not([hidden]){animation:none}#nav button.on svg{animation:none!important}}
+body.noanim *,body.noanim *::before,body.noanim *::after{animation:none!important;transition:none!important}
+body.noanim button:active{transform:none}
+
+/* Toggle switch */
+.tgl{display:inline-flex;align-items:center;gap:8px;background:none;border:0;padding:4px;cursor:pointer;color:inherit}
+.tgl:active{transform:none}
+.trk{position:relative;width:46px;height:28px;border-radius:99px;flex:none;background:var(--line2);transition:background-color .2s}
+.trk i{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s cubic-bezier(.3,.7,.4,1)}
+.tgl[aria-checked="true"] .trk{background:var(--brandbg)}
+.tgl[aria-checked="true"] .trk i{transform:translateX(18px)}
+.head .tgl{color:var(--hdink);font-size:13px;font-weight:600;background:var(--hdfld);border-radius:12px;padding:6px 8px 6px 12px}
+.head .trk{width:40px;height:24px;background:none}
+.head .trk::before{content:"";position:absolute;inset:0;border-radius:inherit;background:currentColor;opacity:.28;transition:background-color .2s,opacity .2s}
+.head .trk i{width:18px;height:18px;top:3px;left:3px}
+.head .tgl[aria-checked="true"] .trk::before{background:#1f7a33;opacity:1}
+.head .tgl[aria-checked="true"] .trk i{transform:translateX(16px)}
+.swr{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0}
+.swr+.swr{border-top:1px solid var(--line)}
+.swr span{display:block;font-size:16px}
+.swr small{display:block;color:var(--mut);font-size:13px;margin-top:2px}
+
+/* Hide amounts: blur numbers, show dots in boxes */
+.hide .mask,.hide .ex>b,.hide .fx,.hide .pc .r,.hide .cr-tbl td+td,.hide .h .sub,.hide #chl-warn-txt,.hide #prev{filter:blur(8px)}
+.hide input[data-fx]:not(:focus){-webkit-text-security:disc;text-security:disc}
 
 .head{position:sticky;top:0;z-index:20;background:linear-gradient(160deg,var(--hd1),var(--hd2));color:var(--hdink);padding:calc(env(safe-area-inset-top,0px) + 12px) 16px 16px;border-radius:0 0 24px 24px}
 .r2{display:flex;gap:8px;align-items:center;justify-content:space-between}
 .head input{background:var(--hdfld);border:0;color:var(--hdink);border-radius:12px;padding:8px 10px;font:inherit;font-size:14px;margin:0;width:auto}
 .head input::placeholder{color:var(--hdink);opacity:.55}
 #branch{flex:1;min-width:0;font-weight:600;font-size:16px}
-.hbtn{border:0;background:var(--hdfld);color:var(--hdink);border-radius:12px;padding:8px 12px;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}
 .mid{margin:12px 0 6px}.lbl{font-size:12.5px;opacity:.85}
 .amt{font-size:36px;font-weight:700;letter-spacing:-1px;font-variant-numeric:tabular-nums;line-height:1.1}
 .amt .cur{font-size:18px;margin-right:3px;opacity:.75}.amt .dec{font-size:19px;opacity:.7}
 .pill{border-radius:99px;padding:5px 12px;font-weight:700;font-size:13px;background:var(--hdpill);color:var(--hdink);white-space:nowrap}
 .pill.ok{background:#1f7a33;color:#fff}.pill.bad{background:#c00000;color:#fff}
-.hide .mask{filter:blur(9px)}
 main{max-width:560px;margin:0 auto;padding:2px 14px 170px}
 h2{font-size:14px;font-weight:600;color:var(--mut);margin:24px 4px 8px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:0 0 10px}
@@ -210,7 +232,7 @@ pre{white-space:pre-wrap;background:var(--fld);border-radius:12px;padding:10px;f
   <div class="r2">
     <input id="branch" data-c="branch" placeholder="Branch name & counter" aria-label="Branch name and counter">
     <input type="date" id="date" data-g="date" aria-label="Date">
-    <button class="hbtn" id="eye">Hide</button>
+    <button class="tgl" id="eye" role="switch" aria-checked="false" aria-label="Hide amounts"><span>Hide</span><span class="trk"><i></i></span></button>
   </div>
   <div class="r2 mid"><div><div class="lbl">Total closing balance</div><div class="amt mask" id="hamt"></div></div><span class="pill" id="hpill"></span></div>
   <div class="r2">
@@ -327,6 +349,15 @@ pre{white-space:pre-wrap;background:var(--fld);border-radius:12px;padding:10px;f
         </div>
       </div>
 
+      <div class="pane" data-pane="co" hidden>
+        <div class="card g">
+          <label class="full">Company name<input id="co" data-c="co"></label>
+          <label>Back office WhatsApp<input id="wa" data-c="wa" inputmode="tel" placeholder="260971234567"></label>
+          <label>Back office email<input id="em" data-c="em" inputmode="email" placeholder="office@company.com"></label>
+          <label class="full">Cash holding limit<input id="chl" data-c="chl" inputmode="decimal" placeholder="0.00"></label>
+        </div>
+      </div>
+
       <div class="pane" data-pane="sign" hidden>
         <div class="card g">
           <label>Prepared by<input id="prep" data-c="prep" placeholder="Name"></label>
@@ -343,12 +374,22 @@ pre{white-space:pre-wrap;background:var(--fld);border-radius:12px;padding:10px;f
         </div>
       </div>
 
-      <div class="pane" data-pane="co" hidden>
-        <div class="card g">
-          <label class="full">Company name<input id="co" data-c="co"></label>
-          <label>Back office WhatsApp<input id="wa" data-c="wa" inputmode="tel" placeholder="260971234567"></label>
-          <label>Back office email<input id="em" data-c="em" inputmode="email" placeholder="office@company.com"></label>
-          <label class="full">Cash holding limit<input id="chl" data-c="chl" inputmode="decimal" placeholder="0.00"></label>
+      <div class="pane" data-pane="priv" hidden>
+        <div class="card">
+          <p class="sub">The Hide switch at the top of the screen blurs every amount. Choose when it switches on by itself.</p>
+          <div class="swr"><span>Start with amounts hidden<small>Hidden each time the app opens</small></span><button type="button" class="tgl" role="switch" aria-checked="false" data-sw="hideStart" aria-label="Start with amounts hidden"><span class="trk"><i></i></span></button></div>
+          <div class="swr"><span>Hide when app is minimized<small>Hidden as soon as you switch away</small></span><button type="button" class="tgl" role="switch" aria-checked="false" data-sw="hideBg" aria-label="Hide when app is minimized"><span class="trk"><i></i></span></button></div>
+        </div>
+      </div>
+
+      <div class="pane" data-pane="disp" hidden>
+        <div class="card">
+          <label>Theme
+            <select id="theme-set"><option value="auto">Match my phone</option><option value="light">Light</option><option value="dark">Dark</option></select>
+          </label>
+          <label style="margin-top:12px">Currency symbol<input id="cur-set" maxlength="4" placeholder="K" autocomplete="off"></label>
+          <div class="swr" style="margin-top:8px"><span>Button animations<small>Press effect, ripple and screen fades</small></span><button type="button" class="tgl" role="switch" aria-checked="true" data-sw="anim" aria-label="Button animations"><span class="trk"><i></i></span></button></div>
+          <div class="swr"><span>Vibrate on tap<small>A short buzz when you press a button</small></span><button type="button" class="tgl" role="switch" aria-checked="false" data-sw="haptic" aria-label="Vibrate on tap"><span class="trk"><i></i></span></button></div>
         </div>
       </div>
 
@@ -369,11 +410,17 @@ pre{white-space:pre-wrap;background:var(--fld);border-radius:12px;padding:10px;f
       <div class="pane" data-pane="bk" hidden>
         <div class="card">
           <p class="sub">Save your settings, branch profiles, current day, closed days and cash logs to a file, or restore them on another phone.</p>
+          <p class="sub" id="bk-last" style="font-weight:600;color:var(--ink)"></p>
           <div class="g" style="margin-top:4px">
             <button type="button" class="s" id="bk-export">Save backup</button>
             <button type="button" class="s" id="bk-import-btn">Restore backup</button>
           </div>
           <input type="file" id="bk-file" accept=".json,application/json" hidden>
+        </div>
+        <div class="card">
+          <div class="sec">Erase everything</div>
+          <p class="sub">Removes all data stored on this phone. Save a backup first.</p>
+          <button type="button" class="s dng" id="erase-all">Erase all data on this phone</button>
         </div>
       </div>
     </div>
@@ -398,18 +445,27 @@ const mk=(n,k,f)=>({n,k,fl:!!f,a:'',fw:'',b:'',ef:'',tw:''});
 const emptySlots=()=>Object.fromEntries(SLOTS.map(t=>[t,'']));
 const emptySent=()=>Object.fromEntries(SLOTS.map(t=>[t,false]));
 const fresh=()=>({date:today(),p:SV.map(x=>mk(...x)),co:'',coCarry:'',coEdited:false,boi:'',c2n:'',c2i:'',boo:'',c2o:'',ex:[{n:'Transport',v:''},{n:'Airtime',v:''}],dn:NOTES.map(()=>''),cr:emptySlots(),crSent:emptySent(),varReason:'',ovWa:'',ovEm:'',notes:'',chk:'',sigPrep:'',sigChk:''});
-let cfg=Object.assign({co:'CACTUS MONEY TRANSFERS LTD',branch:'',wa:'',em:'',chl:'',prep:'',pin:'',autoLock:0},ls.get('eod.cfg',{}));
+let cfg=Object.assign({co:'CACTUS MONEY TRANSFERS LTD',branch:'',wa:'',em:'',chl:'',prep:'',pin:'',autoLock:0,hideStart:false,hideBg:false,anim:true,haptic:false,theme:'auto',cur:'K',lastBackup:''},ls.get('eod.cfg',{}));
 let S=Object.assign(fresh(),ls.get('eod3.s',{}));
 S.cr=Object.assign(emptySlots(),S.cr||{});
 S.crSent=Object.assign(emptySent(),S.crSent||{});
 let H=ls.get('eod.h',[]),CRLog=ls.get('eod.crlog',[]),Profiles=ls.get('eod.profiles',[]),hid=ls.get('eod.hide',false);
+if(cfg.hideStart)hid=true;
 let svcQuery='',crBranchFilter='';
 
 const dotsHtml=()=>'<span class="dots-loader" aria-hidden="true"><i></i><i></i><i></i></span>';
 
-/* Press ripple on every button */
+/* Theme and display preferences */
+function applyTheme(){const t=cfg.theme;if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);else document.documentElement.removeAttribute('data-theme')}
+function applyPrefs(){document.body.classList.toggle('noanim',cfg.anim===false)}
+function renderSwitches(){$$('[data-sw]').forEach(b=>b.setAttribute('aria-checked',String(!!cfg[b.dataset.sw])))}
+function renderBkInfo(){const t=cfg.lastBackup;$('#bk-last').textContent=t?'Last backup: '+new Date(t).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}):'No backup saved yet.'}
+
+/* Press ripple + optional vibration on every button */
 document.addEventListener('pointerdown',e=>{
   const b=e.target.closest('button');if(!b||b.disabled)return;
+  if(cfg.haptic&&navigator.vibrate){try{navigator.vibrate(8)}catch(x){}}
+  if(cfg.anim===false||b.classList.contains('tgl'))return;
   const r=b.getBoundingClientRect(),s=Math.max(r.width,r.height)*2,sp=document.createElement('span');
   sp.className='rip';sp.style.cssText=`width:${s}px;height:${s}px;left:${e.clientX-r.left-s/2}px;top:${e.clientY-r.top-s/2}px`;
   b.appendChild(sp);setTimeout(()=>sp.remove(),520);
@@ -426,21 +482,23 @@ async function doInstall(){if(!deferredPrompt)return;deferredPrompt.prompt();awa
 const updNet=()=>{const on=navigator.onLine;$('#netstat').textContent=on?'':'Offline mode'};
 window.addEventListener('online',updNet);window.addEventListener('offline',updNet);updNet();
 
-/* Menu: Branch profiles, Settings (Sign-off, Company, Security, Backup), Install, Lock */
+/* Menu: Branch profiles, Settings, Install, Lock */
 const ICO={
   prof:'M3 21V8l9-5 9 5v13M9 21v-6h6v6',
   settings:'M4 7h10M18 7h2M4 17h2M10 17h10M14 4v6M6 14v6',
   sign:'M4 20l4-1 11-11-3-3L5 16zM14 6l3 3',
   co:'M3 8h18v12H3zM9 8V5h6v3',
+  priv:'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 100 6 3 3 0 000-6',
+  disp:'M12 3v2M12 19v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M3 12h2M19 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4M12 8a4 4 0 100 8 4 4 0 000-8',
   sec:'M6 11h12v9H6zM8 11V8a4 4 0 018 0v3',
   bk:'M12 4v11M7 10l5 5 5-5M5 20h14',
   install:'M8 3h8a1 1 0 011 1v16a1 1 0 01-1 1H8a1 1 0 01-1-1V4a1 1 0 011-1zM11 18h2',
   lock:'M6 11h12v9H6zM8 11V8a4 4 0 018 0v3'
 };
 const MENU=[['prof','Branch profiles'],['settings','Settings'],['install','Install app','mi-install'],['lock','Lock app now','mi-lock']];
-const SETM=[['sign','Sign-off & signatures'],['co','Company & contacts'],['sec','Security'],['bk','Backup & restore']];
-const TITLES={settings:'Settings',prof:'Branch profiles',sign:'Sign-off & signatures',co:'Company & contacts',sec:'Security',bk:'Backup & restore'};
-const PARENT={settings:'',prof:'',sign:'settings',co:'settings',sec:'settings',bk:'settings'};
+const SETM=[['co','Company & contacts'],['sign','Sign-off & signatures'],['priv','Privacy'],['disp','Display & feel'],['sec','Security'],['bk','Backup & data']];
+const TITLES={settings:'Settings',prof:'Branch profiles',co:'Company & contacts',sign:'Sign-off & signatures',priv:'Privacy',disp:'Display & feel',sec:'Security',bk:'Backup & data'};
+const PARENT={settings:'',prof:'',co:'settings',sign:'settings',priv:'settings',disp:'settings',sec:'settings',bk:'settings'};
 const rowHtml=([k,l,id])=>`<button type="button" class="mrow" data-menu="${k}"${id?` id="${id}"`:''}><span class="mic"><svg viewBox="0 0 24 24"><path d="${ICO[k]}"/></svg></span><span>${l}</span></button>`;
 $('#menu-list').innerHTML=MENU.map(rowHtml).join('');
 $('#set-list').innerHTML=SETM.map(rowHtml).join('');
@@ -453,6 +511,7 @@ function showPane(p){
   $('#mtitle').textContent=p?TITLES[p]:'Daily Cash Control';$('#mtitle').classList.toggle('wordmark',!p);
   $('#mbody').scrollTop=0;
   if(p==='sign')setTimeout(resizeSigs,40);
+  if(p==='bk')renderBkInfo();
 }
 function openMenu(){refreshMenu();showPane('');drawer.hidden=false;$('#navmenu').classList.add('on');requestAnimationFrame(()=>requestAnimationFrame(()=>drawer.classList.add('open')))}
 function closeMenu(){drawer.classList.remove('open');$('#navmenu').classList.remove('on');setTimeout(()=>{drawer.hidden=true},230)}
@@ -463,7 +522,7 @@ function menuAct(k){
 }
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!drawer.hidden)closeMenu()});
 
-/* PIN lock & Auto-lock on background */
+/* PIN lock, auto-lock and auto-hide on background */
 let pinBuf='',unlocked=!cfg.pin,hiddenAt=0;
 function lockApp(){if(!cfg.pin)return;unlocked=false;pinBuf='';drawer.hidden=true;drawer.classList.remove('open');$('#navmenu').classList.remove('on');renderPinDots();$('#pin-verifying').hidden=true;$('#pin-lock').hidden=false}
 function initPin(){
@@ -488,6 +547,7 @@ $('#pin-pad').onclick=e=>{
   }
 };
 document.addEventListener('visibilitychange',()=>{
+  if(document.hidden&&cfg.hideBg&&!hid){hid=true;ls.set('eod.hide',true);hideApply();try{update()}catch(e){}}
   const sec=Number(cfg.autoLock||0);
   if(!cfg.pin||!sec)return;
   if(document.hidden){hiddenAt=Date.now()}
@@ -504,11 +564,12 @@ const ev=v=>{v=String(v==null?'':v).trim();if(v[0]!=='=')return parseFloat(v.rep
   if(!e||!/^[\d+\-*/().]+$/.test(e)||/[*/]{2}|\.\./.test(e))return NaN;
   try{const r=Function('return('+e+')')();return isFinite(r)?r2(r):NaN}catch(x){return NaN}};
 const N=v=>{const r=ev(v);return isNaN(r)?0:r2(r)};
+const CUR=()=>String(cfg.cur||'K').trim()||'K';
 const fmt=n=>Math.abs(r2(n)).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
-const F=n=>'K'+fmt(n),S2=n=>(r2(n)<0?'−':'')+F(n);
-const B=n=>{const [i,d]=fmt(n).split('.');return (r2(n)<0?'−':'')+`<span class="cur">K</span>${i}<span class="dec">.${d}</span>`};
+const F=n=>CUR()+fmt(n),S2=n=>(r2(n)<0?'−':'')+F(n);
+const B=n=>{const [i,d]=fmt(n).split('.');return (r2(n)<0?'−':'')+`<span class="cur">${esc(CUR())}</span>${i}<span class="dec">.${d}</span>`};
 const z=v=>Math.abs(v)<.005,esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const a=n=>z(n)?'-':r2(n)<0?'('+fmt(n)+')':fmt(n),sgF=n=>z(n)?'K0.00':r2(n)<0?'('+F(n)+')':F(n);
+const a=n=>z(n)?'-':r2(n)<0?'('+fmt(n)+')':fmt(n),sgF=n=>z(n)?CUR()+'0.00':r2(n)<0?'('+F(n)+')':F(n);
 const tot=x=>r2(x.reduce((s,r)=>s+r[1],0));
 const dl=()=>new Date(S.date+'T00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
 const save=()=>{ls.set('eod3.s',S);ls.set('eod.cfg',cfg);ls.set('eod.h',H);ls.set('eod.crlog',CRLog);ls.set('eod.profiles',Profiles)};
@@ -604,7 +665,7 @@ function text(){const m=model(),K=(l,v)=>l+': '+F(v),L=['*'+cfg.co+'*','*DAILY C
   m.sv.filter(s=>tot(s.rec)||tot(s.pay)).forEach(s=>L.push('*'+s.n+'*',...s.rec.concat(s.pay).filter(x=>x[1]).map(x=>K(x[0],x[1])),K('Closing balance',s.cl),''));
   const postedSlots=SLOTS.filter(t=>N(S.cr[t]));
   if(postedSlots.length){L.push('*CASH REPORTING (2-HR)*',...postedSlots.map(t=>t+': '+F(N(S.cr[t]))),'')}
-  L.push('*PHYSICAL CASH*',...m.ph.filter(r=>r[1]).map(r=>'K'+r[0]+' x '+r[1]+' = '+F(r[2])),'*'+K('Total physical cash',m.pt)+'*','',K('Total closing balance',m.tc),
+  L.push('*PHYSICAL CASH*',...m.ph.filter(r=>r[1]).map(r=>CUR()+r[0]+' x '+r[1]+' = '+F(r[2])),'*'+K('Total physical cash',m.pt)+'*','',K('Total closing balance',m.tc),
     '*Surplus/(Shortage): '+(m.has?(z(m.df)?'Balanced ✅':sgF(m.df)+(m.df<0?' ⚠️':'')):'cash not counted')+'*');
   if(m.lim){L.push(K('Cash holding limit',m.lim));if(m.overLim)L.push('*⚠️ OVER CASH LIMIT BY '+F(m.excess)+'*')}
   L.push('','Prepared by: '+(cfg.prep||'-'),'Checked by: '+(S.chk||'-'));
@@ -668,13 +729,14 @@ function renderServices(){
   $('#svc').innerHTML=S.p.map((p,i)=>{
     const d=p.k==='dep',g=f=>`p.${i}.${f}`,act=m.sv[i].active;
     const hide=q&&!p.n.toLowerCase().includes(q);
-    return `<details class="card sv${act?' active':''}" id="sv-card-${i}"${hide?' hidden':''}><summary>${av(p.n)}<b>${esc(p.n)}</b><span class="chip" id="n${i}"></span><button class="x" data-rm="${i}" aria-label="Remove ${esc(p.n)}">×</button></summary>
+    return `<details class="card sv${act?' active':''}" id="sv-card-${i}"${hide?' hidden':''}><summary>${av(p.n)}<b>${esc(p.n)}</b><span class="chip mask" id="n${i}"></span><button class="x" data-rm="${i}" aria-label="Remove ${esc(p.n)}">×</button></summary>
     <div class="g"><label>${d?'Deposit':'Outbound (send)'}${fi(g('a'))}</label><label>From Western Union${fi(g('fw'))}</label>
     <label>${d?'Withdraw':'Inbound (paid)'}${fi(g('b'))}</label>${p.fl?`<label>E-float purchase${fi(g('ef'))}</label>`:''}<label>To Western Union${fi(g('tw'))}</label></div></details>`}).join('');
 }
 
 function render(){
   $('#date').value=S.date;$('#branch').value=cfg.branch;['co','wa','em','chl','prep'].forEach(k=>$('#'+k).value=cfg[k]);$('#chk').value=S.chk;$('#notes').value=S.notes;$('#ov-wa').value=S.ovWa||'';$('#ov-em').value=S.ovEm||'';$('#pin-set').value=cfg.pin||'';$('#autolock-set').value=String(cfg.autoLock||0);
+  $('#theme-set').value=cfg.theme||'auto';$('#cur-set').value=cfg.cur||'K';renderSwitches();renderBkInfo();
   $('#day').innerHTML=`<h2>Opening balance</h2><div class="card"><label>Branch cash opening balance${fi('co')}</label><div class="ob-bar" id="ob-meta"></div></div>
   <h2>Western Union cash</h2>
   <div class="card"><div class="sec">Cash received</div>
@@ -703,12 +765,12 @@ function render(){
 function update(){const m=model();
   const ob=$('#ob-meta');
   if(ob){
-    if(S.coCarry!==''&&!S.coEdited){ob.innerHTML=`<span class="chip ok">Carried over from last close (${F(N(S.coCarry))})</span>`}
-    else if(S.coCarry!==''&&S.coEdited){ob.innerHTML=`<span class="chip warn">Edited (carried ${F(N(S.coCarry))})</span><button type="button" class="ob-link" id="ob-reset">Restore carried</button>`}
+    if(S.coCarry!==''&&!S.coEdited){ob.innerHTML=`<span class="chip ok mask">Carried over from last close (${F(N(S.coCarry))})</span>`}
+    else if(S.coCarry!==''&&S.coEdited){ob.innerHTML=`<span class="chip warn mask">Edited (carried ${F(N(S.coCarry))})</span><button type="button" class="ob-link" id="ob-reset">Restore carried</button>`}
     else{ob.innerHTML=`<span class="sub" style="margin:0">Manual opening entry</span>`}
   }
   m.sv.forEach((s,i)=>{
-    const c=$('#n'+i);if(c){c.textContent='Closing '+S2(s.cl);c.className='chip'+(z(s.cl)&&s.active?' ok':'')}
+    const c=$('#n'+i);if(c){c.textContent='Closing '+S2(s.cl);c.className='chip mask'+(z(s.cl)&&s.active?' ok':'')}
     const card=$('#sv-card-'+i);if(card)card.classList.toggle('active',s.active);
   });
   const al=(x,l)=>x.filter(r=>r[1]).map(r=>`<div class="ex"><span>${esc(r[0])} <i>auto</i></span><b>${F(r[1])}</b></div>`).join('')||`<p class="sub">${l}</p>`;
@@ -732,9 +794,9 @@ function update(){const m=model();
   $('#r6-row').hidden=!m.lim;
   if(m.lim)$('#r6').innerHTML=`<span class="${m.overLim?'neg':''}">${F(m.lim)}${m.overLim?' (Over by '+F(m.excess)+')':''}</span>`;
 
-  const bad=m.has&&!z(m.df);
-  $('#hamt').innerHTML=B(m.tc);$('#hcash').textContent=m.has?F(m.pt):'not counted';$('#hdiff').textContent=m.has?(z(m.df)?'K0.00':sgF(m.df)):'-';
-  $('#hpill').className='pill'+(m.ok?' ok':bad?' bad':'');$('#hpill').textContent=m.ok?'Balanced ✅':bad?(m.df<0?'Short ':'Over ')+F(m.df):'Count cash';
+  const bad=m.has&&!z(m.df),aT=n=>hid?'':' '+F(n);
+  $('#hamt').innerHTML=B(m.tc);$('#hcash').textContent=m.has?F(m.pt):'not counted';$('#hdiff').textContent=m.has?(z(m.df)?CUR()+'0.00':sgF(m.df)):'-';
+  $('#hpill').className='pill'+(m.ok?' ok':bad?' bad':'');$('#hpill').textContent=m.ok?'Balanced ✅':bad?(m.df<0?'Short':'Over')+aT(m.df):'Count cash';
   $$('.fx').forEach(s=>{const i=s.previousElementSibling,v=String(gv(i.dataset.g)||'').trim();
     if(v[0]!=='='){s.textContent='';s.className='fx';return}
     const r=ev(v),n=(v.match(/\d+(\.\d+)?/g)||[]).length,f=document.activeElement===i,c=n>1?' · '+n+' entries':'';
@@ -794,6 +856,7 @@ document.addEventListener('input',e=>{
   if(t.id==='svc-search'){svcQuery=t.value;renderServices();update();return}
   if(t.id==='ov-wa'){S.ovWa=t.value;save();return}
   if(t.id==='ov-em'){S.ovEm=t.value;save();return}
+  if(t.id==='cur-set'){cfg.cur=t.value.trim().slice(0,4);update();return}
   if(t.id==='pin-set'){const clean=t.value.replace(/\D/g,'').slice(0,4);t.value=clean;if(clean.length===4||clean.length===0){cfg.pin=clean;refreshMenu();setToast(clean?'PIN updated':'PIN turned off');save()}return}
   if(d.c)cfg[d.c]=t.value;else if(d.g)sv(d.g,t.value);else return;
   update()
@@ -801,6 +864,7 @@ document.addEventListener('input',e=>{
 
 document.addEventListener('change',e=>{
   if(e.target.id==='autolock-set'){cfg.autoLock=Number(e.target.value)||0;save();setToast('Auto-lock updated')}
+  if(e.target.id==='theme-set'){cfg.theme=e.target.value;applyTheme();save()}
   if(e.target.id==='prof-sel'&&e.target.value!==''){applyProfile(+e.target.value);e.target.value=''}
   if(e.target.id==='cr-branch-filter'){crBranchFilter=e.target.value;renderCashReporting()}
 });
@@ -834,11 +898,14 @@ function sendSlot(sl){
   toast(NOCONTACT,true);return false;
 }
 
+let eraseArmed=false;
 document.addEventListener('click',e=>{
   if(e.target.closest('#navmenu')){drawer.hidden?openMenu():closeMenu();return}
   if(e.target.closest('#mclose')||e.target.classList.contains('scrim')){closeMenu();return}
   if(e.target.closest('#mback')){showPane(PARENT[curPane]||'');return}
   const mr=e.target.closest('[data-menu]');if(mr){menuAct(mr.dataset.menu);return}
+  const sw=e.target.closest('[data-sw]');
+  if(sw){const k=sw.dataset.sw;cfg[k]=!cfg[k];renderSwitches();applyPrefs();save();return}
 
   if(e.target.id==='ob-reset'){S.co=S.coCarry;S.coEdited=false;render();return}
 
@@ -877,10 +944,17 @@ document.addEventListener('click',e=>{
   const pd=e.target.closest('[data-pdel]');if(pd){Profiles.splice(+pd.dataset.pdel,1);renderProfiles();save();return}
 
   if(e.target.id==='bk-export'){
-    const payload={version:1,exportedAt:new Date().toISOString(),cfg,S,H,CRLog,Profiles};
-    const l=document.createElement('a');l.href=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}));l.download='DCC-Backup-'+today()+'.json';document.body.appendChild(l);l.click();l.remove();setToast('Backup saved');return;
+    cfg.lastBackup=new Date().toISOString();
+    const payload={version:1,exportedAt:cfg.lastBackup,cfg,S,H,CRLog,Profiles};
+    const l=document.createElement('a');l.href=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}));l.download='DCC-Backup-'+today()+'.json';document.body.appendChild(l);l.click();l.remove();renderBkInfo();save();setToast('Backup saved');return;
   }
   if(e.target.id==='bk-import-btn'){$('#bk-file').click();return}
+  if(e.target.id==='erase-all'){
+    const b=e.target;
+    if(!eraseArmed){eraseArmed=true;b.textContent='Tap again to erase everything';setTimeout(()=>{eraseArmed=false;b.textContent='Erase all data on this phone'},4000);return}
+    ['eod.cfg','eod3.s','eod.h','eod.crlog','eod.profiles','eod.hide'].forEach(k=>{try{localStorage.removeItem(k)}catch(x){}});
+    location.reload();return;
+  }
 
   const cs=e.target.closest('[data-csig]');
   if(cs){const k=cs.dataset.csig;if(k==='prep'){S.sigPrep='';fitPrep()}else{S.sigChk='';fitChk()}save();return}
@@ -904,15 +978,17 @@ $('#bk-file').onchange=e=>{
       if(Array.isArray(data.H))H=data.H;
       if(Array.isArray(data.CRLog))CRLog=data.CRLog;
       if(Array.isArray(data.Profiles))Profiles=data.Profiles;
-      save();initPin();render();hist();setToast('Backup restored successfully');
+      save();applyTheme();applyPrefs();initPin();render();hist();setToast('Backup restored successfully');
     }catch(err){setToast('That file is not a valid backup')}
   };
   r.readAsText(f);e.target.value='';
 };
 
 $('#addp').onclick=()=>{const n=$('#newp').value.trim();if(n){S.p.push(mk(n,$('#newk').value));$('#newp').value='';renderServices();update()}};
-const hideApply=()=>{document.body.classList.toggle('hide',hid);$('#eye').textContent=hid?'Show':'Hide'};
-$('#eye').onclick=()=>{hid=!hid;ls.set('eod.hide',hid);hideApply()};
+
+/* Hide amounts switch */
+const hideApply=()=>{document.body.classList.toggle('hide',hid);$('#eye').setAttribute('aria-checked',String(hid))};
+$('#eye').onclick=()=>{hid=!hid;ls.set('eod.hide',hid);hideApply();update()};
 
 $('#sp').onclick=()=>send('pdf');$('#sd').onclick=()=>send('word');
 $('#sw').onclick=()=>sendWa(text());
@@ -949,7 +1025,7 @@ function hist(){$('#hist').innerHTML=H.length?H.slice(0,20).map((h,i)=>`<div cla
   <button class="s" data-re="${i}">WhatsApp</button>
 </div>`).join(''):'<p class="sub">Closed days appear here so you can resend or copy any past report.</p>';save()}
 
-initPin();hideApply();render();hist();tab('s');
+applyTheme();applyPrefs();initPin();hideApply();render();hist();tab('s');
 setTimeout(()=>{$('#boot-skel').hidden=true},180);
 </script>
 </body>
